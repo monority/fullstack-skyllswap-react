@@ -11,6 +11,7 @@ import profileRouter from './routes/profile.routes';
 import skillsRouter from './routes/skills.routes';
 import matchesRouter from './routes/matches.routes';
 import conversationsRouter from './routes/conversations.routes';
+import statsRouter from './routes/stats.routes';
 
 const app = express();
 
@@ -71,6 +72,7 @@ app.use(profileRouter);
 app.use(skillsRouter);
 app.use(matchesRouter);
 app.use(conversationsRouter);
+app.use(statsRouter);
 
 // 404 JSON au lieu de la page HTML par défaut d'Express.
 app.use((_req: Request, res: Response) => {

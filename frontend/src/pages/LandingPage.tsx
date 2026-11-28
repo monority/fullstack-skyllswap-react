@@ -1,11 +1,72 @@
+import { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { AuthForm } from '../components';
 import { useAuthContext } from '../context/AuthContext';
-import { useAppData } from '../context/AppDataContext';
+
+const DEMO_ACCOUNT = { email: 'demo@skyllswap.app', password: 'Demo1234!' };
+
+interface PlatformStats {
+  members: number;
+  skills: number;
+  exchanges: number;
+}
+
+const STEPS = [
+  {
+    title: 'Crée ton profil',
+    text: 'Ta ville, ta disponibilité, ce que tu maîtrises et ce que tu cherches. Deux minutes suffisent.',
+  },
+  {
+    title: 'Trouve tes matchs',
+    text: 'On croise ce que tu proposes avec ce que les autres cherchent — et l’inverse. Tu vois tout de suite qui échanger quoi.',
+  },
+  {
+    title: 'Échange, en vrai',
+    text: 'Discute directement par messagerie, cadrez un créneau, apprenez. Gratuit, entre pairs.',
+  },
+];
+
+const FAQ = [
+  {
+    q: 'C’est payant ?',
+    a: 'Non. SkyllSwap est gratuit : tu échanges ton temps et tes compétences, pas de l’argent.',
+  },
+  {
+    q: 'Comment fonctionne le matching ?',
+    a: 'On croise ce que tu proposes avec ce que les autres membres cherchent, et réciproquement. Plus ton profil est complet, plus les matchs sont pertinents.',
+  },
+  {
+    q: 'Qui peut voir mon profil ?',
+    a: 'Les membres inscrits : ton prénom, ta ville et tes compétences. Ton email n’est jamais affiché publiquement.',
+  },
+  {
+    q: 'Comment démarrer ?',
+    a: 'Crée ton compte, remplis ton profil en deux minutes, puis contacte un match depuis la page Matchs.',
+  },
+];
 
 export default function LandingPage() {
   const { currentUser, handleLogin, handleRegister } = useAuthContext();
-  const { apiStatus, isLoading } = useAppData();
+  const [stats, setStats] = useState<PlatformStats | null>(null);
+
+  // Compteurs publics : masqués si l'API ne répond pas, jamais bloquants.
+  useEffect(() => {
+    if (currentUser) return;
+    let cancelled = false;
+
+    fetch('/api/stats')
+      .then(res => (res.ok ? res.json() : Promise.reject(res.status)))
+      .then((data: PlatformStats) => {
+        if (!cancelled) setStats(data);
+      })
+      .catch(() => {
+        /* bandeau masqué silencieusement */
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [currentUser]);
 
   // Utilisateur déjà connecté : le dashboard est accessible directement.
   if (currentUser) {
@@ -13,7 +74,7 @@ export default function LandingPage() {
   }
 
   return (
-    <main className="auth-landing" aria-busy={isLoading}>
+    <main className="auth-landing" aria-busy={false}>
       <div className="auth-landing-inner">
         <div className="auth-landing-brand">
           <div className="auth-logo__title">
@@ -29,9 +90,9 @@ export default function LandingPage() {
           </div>
 
           <p>
-            Échangez vos compétences,
+            Échange tes compétences,
             <br />
-            apprenez ensemble.
+            apprends ensemble.
           </p>
           <ul className="auth-bullets">
             <li>
@@ -50,7 +111,7 @@ export default function LandingPage() {
                   <path d="M16 3.13a4 4 0 0 1 0 7.75" />
                 </svg>
               </span>
-              Trouvez des partenaires d'apprentissage locaux
+              Trouve des partenaires d'apprentissage locaux
             </li>
             <li>
               <span className="auth-bullets__icon">
@@ -66,8 +127,7 @@ export default function LandingPage() {
                   <polyline points="8 6 2 12 8 18" />
                 </svg>
               </span>
-              Proposez ce que vous maîtrisez, demandez ce que vous voulez
-              apprendre
+              Propose ce que tu maîtrises, demande ce que tu veux apprendre
             </li>
             <li>
               <span className="auth-bullets__icon">
@@ -82,7 +142,7 @@ export default function LandingPage() {
                   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                 </svg>
               </span>
-              Échangez directement par messagerie
+              Échange directement par messagerie
             </li>
           </ul>
         </div>
@@ -92,88 +152,117 @@ export default function LandingPage() {
             onLogin={handleLogin}
             onRegister={handleRegister}
             loading={false}
-            demoAccount={{ email: 'demo@skyllswap.app', password: 'Demo1234!' }}
+            demoAccount={DEMO_ACCOUNT}
           />
         </div>
       </div>
 
-      {!isLoading && (
-        <div className="auth-health-module">
-          <div className="auth-health-module__card">
-            <div className="auth-health-module__icon">
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <rect x="2" y="2" width="20" height="8" rx="2" ry="2" />
-                <rect x="2" y="14" width="20" height="8" rx="2" ry="2" />
-                <line x1="6" y1="6" x2="6.01" y2="6" />
-                <line x1="6" y1="18" x2="6.01" y2="18" />
-              </svg>
-            </div>
-            <div className="auth-health-module__body">
-              <div className="auth-health-module__top">
-                <span className="auth-health-module__title">
-                  Statut du serveur
-                </span>
-                <div
-                  className={`auth-health-module__pill${apiStatus === 'ok' ? ' auth-health-module__pill--on' : apiStatus === 'checking' ? ' auth-health-module__pill--checking' : ' auth-health-module__pill--off'}`}
-                >
-                  <span
-                    className={`auth-health-module__dot${apiStatus === 'ok' ? ' auth-health-module__dot--on' : apiStatus === 'checking' ? ' auth-health-module__dot--checking' : ' auth-health-module__dot--off'}`}
-                  />
-                  {apiStatus === 'ok'
-                    ? 'Opérationnel'
-                    : apiStatus === 'down'
-                      ? 'Hors ligne'
-                      : 'Vérification...'}
-                </div>
-              </div>
-              <div className="auth-health-module__details">
-                <div className="auth-health-module__detail">
-                  <span className="auth-health-module__detail-label">
-                    Service
-                  </span>
-                  <span className="auth-health-module__detail-value">
-                    API Skyllswap
-                  </span>
-                </div>
-                <div className="auth-health-module__divider" />
-                <div className="auth-health-module__detail">
-                  <span className="auth-health-module__detail-label">
-                    Statut
-                  </span>
-                  <span className="auth-health-module__detail-value">
-                    {apiStatus === 'ok'
-                      ? 'En ligne'
-                      : apiStatus === 'down'
-                        ? 'Hors ligne'
-                        : 'Vérification...'}
-                  </span>
-                </div>
-                <div className="auth-health-module__divider" />
-                <div className="auth-health-module__detail">
-                  <span className="auth-health-module__detail-label">
-                    Rafraîchissement
-                  </span>
-                  <span className="auth-health-module__detail-value">
-                    Toutes les 10 secondes
-                  </span>
-                </div>
-              </div>
-            </div>
-            <div
-              className={`auth-health-module__bar${apiStatus === 'ok' ? ' auth-health-module__bar--on' : apiStatus === 'checking' ? ' auth-health-module__bar--checking' : ' auth-health-module__bar--off'}`}
-            />
+      {stats && stats.members > 0 && (
+        <section className="landing-stats" aria-label="SkyllSwap en chiffres">
+          <div className="landing-stats__item">
+            <span className="landing-stats__value">{stats.members}</span>
+            <span className="landing-stats__label">membres</span>
           </div>
-        </div>
+          <div className="landing-stats__item">
+            <span className="landing-stats__value">{stats.skills}</span>
+            <span className="landing-stats__label">
+              compétences au catalogue
+            </span>
+          </div>
+          <div className="landing-stats__item">
+            <span className="landing-stats__value">{stats.exchanges}</span>
+            <span className="landing-stats__label">échanges en cours</span>
+          </div>
+        </section>
       )}
+
+      <section className="landing-section" aria-labelledby="landing-how-title">
+        <h2 id="landing-how-title">Comment ça marche</h2>
+        <ol className="landing-steps">
+          {STEPS.map((step, index) => (
+            <li key={step.title} className="landing-step">
+              <span className="landing-step__number" aria-hidden="true">
+                {index + 1}
+              </span>
+              <h3 className="landing-step__title">{step.title}</h3>
+              <p className="landing-step__text">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section
+        className="landing-section"
+        aria-labelledby="landing-example-title"
+      >
+        <h2 id="landing-example-title">Un échange, concrètement</h2>
+        <div className="landing-example">
+          <article className="landing-example__card">
+            <div className="landing-example__avatar" aria-hidden="true">
+              M
+            </div>
+            <h3>Marie</h3>
+            <p className="landing-example__line">
+              <span className="landing-example__arrow" aria-hidden="true">
+                ↑
+              </span>
+              donne <strong>React</strong>
+            </p>
+            <p className="landing-example__line">
+              <span className="landing-example__arrow" aria-hidden="true">
+                ↓
+              </span>
+              cherche <strong>Photographie</strong>
+            </p>
+            <p className="landing-example__city">Paris</p>
+          </article>
+
+          <div className="landing-example__score" aria-hidden="true">
+            <span>100 %</span>
+            compatibles
+          </div>
+
+          <article className="landing-example__card">
+            <div className="landing-example__avatar" aria-hidden="true">
+              T
+            </div>
+            <h3>Tom</h3>
+            <p className="landing-example__line">
+              <span className="landing-example__arrow" aria-hidden="true">
+                ↑
+              </span>
+              donne <strong>Photographie</strong>
+            </p>
+            <p className="landing-example__line">
+              <span className="landing-example__arrow" aria-hidden="true">
+                ↓
+              </span>
+              cherche <strong>React</strong>
+            </p>
+            <p className="landing-example__city">Paris</p>
+          </article>
+        </div>
+        <p className="landing-example__hint">
+          Exemple illustratif — ton profil génère tes propres matchs, avec les
+          vraies compétences en jeu.
+        </p>
+      </section>
+
+      <section className="landing-section" aria-labelledby="landing-faq-title">
+        <h2 id="landing-faq-title">Questions fréquentes</h2>
+        <div className="landing-faq">
+          {FAQ.map(item => (
+            <details key={item.q} className="landing-faq__item">
+              <summary>{item.q}</summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <footer className="landing-footer">
+        <p>© 2026 Skyllswap — échange de compétences entre pairs</p>
+      </footer>
     </main>
   );
 }
