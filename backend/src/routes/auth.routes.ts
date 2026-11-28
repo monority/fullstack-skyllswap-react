@@ -36,6 +36,12 @@ router.post('/api/auth/register', authLimiter, async (req, res) => {
             return res.status(400).json({ message: 'name must contain between 2 and 40 chars' });
         }
 
+        // Un corps non-UTF8 arrive ici avec des U+FFFD (remplacement) :
+        // on refuse plutot que de stocker un nom mojibake.
+        if (normalizedName.includes('\uFFFD') || normalizedEmail.includes('\uFFFD')) {
+            return res.status(400).json({ message: 'name or email contains invalid encoding' });
+        }
+
         if (password.length < 8) {
             return res.status(400).json({ message: 'password must contain at least 8 chars' });
         }

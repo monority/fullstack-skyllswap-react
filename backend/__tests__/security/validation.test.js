@@ -33,6 +33,16 @@ describe('Input Validation', () => {
         expect(response.status).toBe(400);
     });
 
+    test('rejects a name containing the U+FFFD replacement character (mojibake guard)', async () => {
+        // Un JSON valide peut transporter un U+FFFD echappe (\uFFFD) : l'API
+        // doit refuser plutot que stocker un nom mojibake.
+        const response = await request(app)
+            .post('/api/auth/register')
+            .send({ name: 'D\uFFFDmo', email: 'test@test.com', password: 'password123' });
+        expect(response.status).toBe(400);
+        expect(response.body.message).toBe('name or email contains invalid encoding');
+    });
+
     test('accepts valid data (basic validation)', async () => {
         mockPrisma.user.findUnique.mockResolvedValueOnce(null);
         mockPrisma.user.create.mockResolvedValueOnce({
