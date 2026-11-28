@@ -52,6 +52,7 @@ export const useAuth = (apiFetch: ApiFetch) => {
       setCsrfTokenState(storedToken);
       apiService.setCsrfToken(storedToken);
     }
+    // Exécuté une seule fois au montage.
   }, []);
 
   const refreshAccessToken = useCallback(async (): Promise<boolean> => {
@@ -74,7 +75,7 @@ export const useAuth = (apiFetch: ApiFetch) => {
     } catch {
       return false;
     }
-  }, []);
+  }, [setCsrfToken]);
 
   const startRefreshTimer = useCallback(() => {
     if (refreshIntervalRef.current) {
@@ -97,19 +98,22 @@ export const useAuth = (apiFetch: ApiFetch) => {
       setAuthResolved(false);
 
       try {
-        const response = await apiFetch('/api/auth/me');
+        let response = await apiFetch('/api/auth/me');
 
-        if (!response.ok) {
-          if (response.status === 401) {
-            const refreshed = await refreshAccessToken();
-            if (!refreshed) {
-              setCurrentUser(null);
-              return;
-            }
-          } else {
+        if (!response.ok && response.status === 401) {
+          const refreshed = await refreshAccessToken();
+          if (!refreshed) {
             setCurrentUser(null);
             return;
           }
+          // La réponse 401 d'origine ne contient pas l'utilisateur :
+          // il faut réinterroger /me avec la session rafraîchie.
+          response = await apiFetch('/api/auth/me');
+        }
+
+        if (!response.ok) {
+          setCurrentUser(null);
+          return;
         }
 
         const data = (await response.json()) as UserResponse;
@@ -162,7 +166,7 @@ export const useAuth = (apiFetch: ApiFetch) => {
         return { success: false, message: 'Erreur de connexion' };
       }
     },
-    [startRefreshTimer]
+    [setCsrfToken, startRefreshTimer]
   );
 
   const register = useCallback(
@@ -201,7 +205,7 @@ export const useAuth = (apiFetch: ApiFetch) => {
         return { success: false, message: "Erreur d'inscription" };
       }
     },
-    [startRefreshTimer]
+    [setCsrfToken, startRefreshTimer]
   );
 
   const logout = useCallback(async (): Promise<void> => {
@@ -218,7 +222,7 @@ export const useAuth = (apiFetch: ApiFetch) => {
     setCurrentUser(null);
     setCsrfToken(null);
     apiService.clearCsrfToken();
-  }, [apiFetch]);
+  }, [apiFetch, setCsrfToken]);
 
   return {
     currentUser,

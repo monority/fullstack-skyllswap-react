@@ -1,44 +1,60 @@
 import { test, expect } from '@playwright/test';
+import { installApiMocks, loginViaForm, mockUser } from './fixtures';
 
-test('login with valid credentials shows success', async ({ page }) => {
-  await page.goto('/');
-  // Le formulaire est dans la landing page auth
-  const authForm = page.locator('.auth-form');
-  await expect(authForm).toBeVisible();
-  // Clique sur le bouton de connexion
-  await authForm.getByRole('button', { name: /Connexion/i }).click();
-  await authForm.locator('input[type="email"]').fill('test@example.com');
-  await authForm.locator('input[type="password"]').fill('password123');
-  await authForm.getByRole('button', { name: /Me connecter/i }).click();
-  await page.waitForTimeout(1000);
-  await expect(authForm.locator('.hint')).toBeVisible();
-});
+test.describe("Flux d'authentification", () => {
+  test('connexion valide ouvre le dashboard', async ({ page }) => {
+    await installApiMocks(page);
+    await loginViaForm(page);
 
-test('register form shows name field', async ({ page }) => {
-  await page.goto('/');
-  // Le formulaire est dans la landing page auth
-  const authForm = page.locator('.auth-form');
-  await expect(authForm).toBeVisible();
-  // Clique sur le bouton d'inscription
-  await authForm.getByRole('button', { name: /Inscription/i }).click();
-  await expect(authForm.locator('input[placeholder="Ton pseudo"]')).toBeVisible();
-});
+    await expect(page).toHaveURL(/\/home$/);
+    await expect(page.getByTestId('nav-messaging')).toBeVisible();
+    await expect(page.locator('.sidebar-identity')).toContainText(
+      mockUser.name
+    );
+  });
 
-test('logout returns to public view', async ({ page }) => {
-  await page.goto('/');
-  // Le formulaire est dans la landing page auth
-  const authForm = page.locator('.auth-form');
-  await expect(authForm).toBeVisible();
-  await authForm.getByRole('button', { name: /Connexion/i }).click();
-  await authForm.locator('input[type="email"]').fill('test@example.com');
-  await authForm.locator('input[type="password"]').fill('password123');
-  await authForm.getByRole('button', { name: /Me connecter/i }).click();
-  await page.waitForTimeout(1500);
-  const logoutBtn = page.getByRole('button', { name: /Se deconnecter/i });
-  if (await logoutBtn.isVisible().catch(() => false)) {
-    await logoutBtn.click();
-    await page.waitForTimeout(500);
-  }
-  // Apres logout, on revient sur la landing auth
-  await expect(page.locator('.auth-form')).toBeVisible();
+  test("connexion invalide affiche l'erreur de l'API", async ({ page }) => {
+    await installApiMocks(page, { loginFails: true });
+    await page.goto('/');
+
+    const authForm = page.locator('.auth-form');
+    await authForm.getByRole('button', { name: 'Connexion' }).click();
+    await authForm.locator('input[type="email"]').fill('nyx@test.com');
+    await authForm.locator('input[type="password"]').fill('wrong-password');
+    await authForm.getByRole('button', { name: 'Me connecter' }).click();
+
+    await expect(authForm.locator('.hint')).toHaveText('invalid credentials');
+    // On reste sur la landing
+    await expect(page.locator('.auth-landing')).toBeVisible();
+  });
+
+  test('inscription affiche le champ pseudo et crée le compte', async ({
+    page,
+  }) => {
+    await installApiMocks(page);
+    await page.goto('/');
+
+    const authForm = page.locator('.auth-form');
+    await authForm.getByRole('button', { name: 'Inscription' }).click();
+    await expect(
+      authForm.locator('input[placeholder="Ton pseudo"]')
+    ).toBeVisible();
+
+    await authForm.locator('input[placeholder="Ton pseudo"]').fill('Nyx');
+    await authForm.locator('input[type="email"]').fill('nyx@test.com');
+    await authForm.locator('input[type="password"]').fill('password123');
+    await authForm.getByRole('button', { name: 'Créer mon compte' }).click();
+
+    await expect(page.getByTestId('nav-home')).toBeVisible();
+  });
+
+  test('déconnexion ramène à la landing', async ({ page }) => {
+    await installApiMocks(page);
+    await loginViaForm(page);
+
+    await page.locator('.header-logout').click();
+
+    await expect(page.locator('.auth-form')).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
+  });
 });

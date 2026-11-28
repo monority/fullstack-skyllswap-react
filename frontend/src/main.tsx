@@ -5,7 +5,13 @@ import './index.css';
 import App from './App.tsx';
 import { ErrorBoundary } from './components/Error';
 
-createRoot(document.getElementById('root')).render(
+const rootElement = document.getElementById('root');
+
+if (!rootElement) {
+  throw new Error('Élément #root introuvable dans index.html');
+}
+
+createRoot(rootElement).render(
   <StrictMode>
     <HelmetProvider>
       <ErrorBoundary>

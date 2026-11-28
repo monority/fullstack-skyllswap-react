@@ -1,21 +1,36 @@
 import { test, expect } from '@playwright/test';
+import { installApiMocks, loginViaForm, mockUser } from './fixtures';
 
-test.describe('Profil utilisateur', () => {
+test.describe('Profil', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/');
+    await installApiMocks(page);
+    await loginViaForm(page);
+    await page.getByTestId('nav-profile').click();
   });
 
-  test('affiche la landing page avec branding', async ({ page }) => {
-    await expect(page.locator('h1')).toBeVisible();
-    await expect(page.locator('.auth-landing')).toBeVisible();
+  test('affiche les informations du profil connecté', async ({ page }) => {
+    await expect(page.locator('.profile-header__name')).toHaveText(
+      mockUser.name
+    );
+    await expect(page.locator('.profile-hero__chip').first()).toContainText(
+      'Paris'
+    );
   });
 
-  test('le formulaire de profil est accessible apres connexion', async ({ page }) => {
-    // Sans connexion, on voit le formulaire d'auth
-    const authForm = page.locator('.auth-form');
-    await expect(authForm).toBeVisible();
-    // Le formulaire de profil n'est visible que pour les utilisateurs connectes
-    const profileSection = page.locator('section:has(h2:has-text("Mon profil"))');
-    await expect(profileSection).not.toBeVisible();
+  test('le formulaire de profil est prérempli', async ({ page }) => {
+    await expect(page.locator('.profile-form input').first()).toHaveValue(
+      mockUser.profile.city
+    );
+  });
+
+  test('les compteurs de compétences affichent les listes parsées', async ({
+    page,
+  }) => {
+    await expect(
+      page.locator('.profile-hero__stat--offers .profile-hero__stat-value')
+    ).toHaveText('2');
+    await expect(
+      page.locator('.profile-hero__stat--needs .profile-hero__stat-value')
+    ).toHaveText('1');
   });
 });

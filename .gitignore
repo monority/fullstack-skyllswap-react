@@ -37,8 +37,5 @@ blob-report/
 playwright/.cache/
 playwright/.auth/
 
-# Prisma
-**/prisma/migrations/
-
 # Misc
 *.local

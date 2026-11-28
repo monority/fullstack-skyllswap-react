@@ -43,14 +43,14 @@ function AuthForm({ onLogin, onRegister, loading }: AuthFormProps) {
         if (!result.success) {
           setMessage(result.message || '');
         } else {
-          setMessage('Compte cree et connecte.');
+          setMessage('Compte créé et connecté.');
         }
       } else {
         const result = await onLogin(email, form.password);
         if (!result.success) {
           setMessage(result.message || '');
         } else {
-          setMessage('Connexion reussie.');
+          setMessage('Connexion réussie.');
         }
       }
     },
@@ -95,7 +95,7 @@ function AuthForm({ onLogin, onRegister, loading }: AuthFormProps) {
         value={form.email}
         onChange={e => handleInput('email', e.target.value)}
         placeholder="email@exemple.com"
-        autoComplete={mode === 'register' ? 'email' : 'current-password'}
+        autoComplete={mode === 'register' ? 'email' : 'email'}
         maxLength={120}
         required
       />
@@ -112,7 +112,7 @@ function AuthForm({ onLogin, onRegister, loading }: AuthFormProps) {
       />
 
       <Button type="submit" loading={loading}>
-        {mode === 'register' ? 'Creer mon compte' : 'Me connecter'}
+        {mode === 'register' ? 'Créer mon compte' : 'Me connecter'}
       </Button>
 
       {message ? (

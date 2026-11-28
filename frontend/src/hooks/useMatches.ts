@@ -47,7 +47,7 @@ export const useMatches = (
         }
         setTopMatches([]);
         setMatchHintMessage(
-          'Connecte-toi pour activer le matching reel depuis les profils en base.'
+          'Connecte-toi pour activer le matching réel depuis les profils en base.'
         );
         return;
       }
@@ -62,7 +62,7 @@ export const useMatches = (
         const data = (await response.json()) as MatchesMeResponse;
         if (!response.ok) {
           setMatchHintMessage(
-            data.message || 'Matching reel indisponible pour le moment.'
+            data.message || 'Matching réel indisponible pour le moment.'
           );
           setTopMatches([]);
           return;
@@ -72,17 +72,17 @@ export const useMatches = (
         if (data.bestMatch) {
           setMatchPreview(data.bestMatch);
           setMatchHintMessage(
-            `Matching reel actif: ${data.comparedProfiles || 0} profil(s) compares.`
+            `Matching réel actif : ${data.comparedProfiles || 0} profil(s) comparés.`
           );
         } else {
           setMatchPreview(null);
           setMatchHintMessage(
-            data.message || 'Aucun match reel pour le moment.'
+            data.message || 'Aucun match réel pour le moment.'
           );
         }
       } catch {
         setMatchHintMessage(
-          'Erreur reseau pendant le calcul du matching reel.'
+          'Erreur réseau pendant le calcul du matching réel.'
         );
       }
     };

@@ -1,7 +1,7 @@
 const request = require('supertest');
 const mockPrisma = { user: { findUnique: jest.fn() }, csrfToken: { findUnique: jest.fn() } };
 jest.mock('@prisma/client', () => ({ PrismaClient: jest.fn(() => mockPrisma) }));
-const { app } = require('../../index');
+const { app } = require('../../src/index');
 
 describe('Security Headers (Helmet)', () => {
     let response;

@@ -3,6 +3,7 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 
 const mockPrisma = {
+    $transaction: jest.fn((arg) => (Array.isArray(arg) ? Promise.all(arg) : arg(mockPrisma))),
     user: {
         findUnique: jest.fn(),
         findMany: jest.fn(),
@@ -31,15 +32,20 @@ mockPrisma.csrfToken = {
     upsert: jest.fn(),
 };
 
+mockPrisma.refreshToken = {
+    findUnique: jest.fn(),
+    deleteMany: jest.fn(),
+    create: jest.fn(),
+};
+
 jest.mock('@prisma/client', () => ({
     PrismaClient: jest.fn(() => mockPrisma),
 }));
 
-const { app, validateProfileUpdate, countOverlap } = require('../index');
+const { app, validateProfileUpdate, countOverlap } = require('../src/index');
 
-beforeEach(() => {
-    jest.clearAllMocks();
-});
+// Token CSRF accepté par le mock de csrfToken.findUnique
+const CSRF_TEST_TOKEN = 'test-csrf-token';
 
 const signTestToken = (sub) =>
     jwt.sign(
@@ -47,6 +53,7 @@ const signTestToken = (sub) =>
             sub,
             email: 'test@example.com',
             name: 'Test User',
+            type: 'access',
         },
         process.env.JWT_SECRET || 'change-me-in-env',
         { expiresIn: '1h' },
@@ -114,6 +121,11 @@ describe('API basic behavior', () => {
 describe('API business flows with Prisma mocks', () => {
     beforeEach(() => {
         jest.clearAllMocks();
+        mockPrisma.csrfToken.findUnique.mockResolvedValue({
+            userId: 1,
+            token: CSRF_TEST_TOKEN,
+            expiresAt: new Date(Date.now() + 3600000),
+        });
     });
 
     test('POST /api/auth/register creates a user and normalizes email', async () => {
@@ -403,6 +415,15 @@ describe('Pure helpers', () => {
 });
 
 describe('API messaging flows', () => {
+    beforeEach(() => {
+        jest.clearAllMocks();
+        mockPrisma.csrfToken.findUnique.mockResolvedValue({
+            userId: 1,
+            token: CSRF_TEST_TOKEN,
+            expiresAt: new Date(Date.now() + 3600000),
+        });
+    });
+
     test('POST /api/conversations returns 401 without token', async () => {
         const response = await request(app)
             .post('/api/conversations')

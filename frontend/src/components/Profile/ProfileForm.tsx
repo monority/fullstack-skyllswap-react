@@ -28,7 +28,7 @@ function ProfileForm({
   };
 
   if (!form) {
-    return <p className="hint">Connecte-toi pour completer ton profil.</p>;
+    return <p className="hint">Connecte-toi pour compléter ton profil.</p>;
   }
 
   return (
@@ -36,7 +36,14 @@ function ProfileForm({
       <div className="profile-section">
         <div className="profile-section__header">
           <span className="profile-section__icon" aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
               <path d="M12 21s6-5.33 6-11a6 6 0 1 0-12 0c0 5.67 6 11 6 11z" />
               <circle cx="12" cy="10" r="2.5" />
             </svg>
@@ -65,7 +72,14 @@ function ProfileForm({
       <div className="profile-section">
         <div className="profile-section__header">
           <span className="profile-section__icon" aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
               <path d="M12 2 3.5 7v10L12 22l8.5-5V7L12 2z" />
               <path d="m9 12 2 2 4-4" />
             </svg>

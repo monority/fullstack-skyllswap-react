@@ -3,6 +3,7 @@
   "private": true,
   "packageManager": "pnpm@8.15.9",
   "scripts": {
+    "prepare": "husky",
     "dev": "pnpm --dir frontend dev",
     "dev:backend": "pnpm --dir backend dev",
     "build": "pnpm --dir frontend build && pnpm --dir backend build",
@@ -15,6 +16,9 @@
     "lint:fix": "pnpm --dir frontend lint:fix",
     "format": "pnpm --dir frontend format",
     "format:check": "pnpm --dir frontend format:check"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7"
   },
   "engines": {
     "node": ">=18.18.0",
