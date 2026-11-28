@@ -1,16 +1,30 @@
-# React + Vite
+# SkyllSwap — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React 19 + Vite + TypeScript + React Router. La documentation complète du projet (stack, lancement, tests, déploiement) est dans le [README racine](../README.md).
 
-Currently, two official plugins are available:
+## Commandes
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+pnpm dev          # serveur de dev (http://localhost:5173)
+pnpm build        # build de production -> dist/
+pnpm lint         # ESLint (react-hooks inclus sur le TS)
+pnpm test         # Vitest (unitaires)
+pnpm test:coverage
+pnpm test:e2e     # Playwright — API mockée via e2e/fixtures.ts, backend non requis
+```
 
-## React Compiler
+## Structure
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```
+src/
+  App.tsx            # router : / (landing) + /home /matches /skills /profile /messaging
+  context/           # Auth, AppData, Matches, Messaging (partage d'état, zéro props drilling)
+  pages/             # Landing + pages du dashboard
+  components/        # UI (Button/Input/Select), Layout, Auth, Matches, Messaging, Profile, Skills, Seo, Error
+  hooks/             # useApi, useAuth, useProfile, useMatches, useMessaging, useRealtime, useDebounce
+  services/api.ts    # fetch wrapper (credentials + CSRF)
+  styles/            # base.css (tokens), layout, header, components, app
+e2e/                 # specs Playwright + fixtures (mocks API)
+```
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Le compte démo prérempli sur l'écran de connexion est défini dans `src/pages/LandingPage.tsx`.

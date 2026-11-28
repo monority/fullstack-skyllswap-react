@@ -92,6 +92,7 @@ export default function LandingPage() {
             onLogin={handleLogin}
             onRegister={handleRegister}
             loading={false}
+            demoAccount={{ email: 'demo@skyllswap.app', password: 'Demo1234!' }}
           />
         </div>
       </div>
