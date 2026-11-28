@@ -3,7 +3,6 @@
    ======================================== */
 
 @layer components {
-
   /* Header container */
   .app-header {
     position: sticky;
@@ -139,7 +138,6 @@
   }
 
   @keyframes pulse {
-
     0%,
     100% {
       opacity: 1;
@@ -186,7 +184,10 @@
     background-color: hsl(var(--background));
     color: hsl(var(--muted-foreground));
     cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease;
   }
 
   .header-logout:hover {
@@ -196,43 +197,4 @@
   }
 
   /* Messages button */
-  .header-messages {
-    position: relative;
-    width: 36px;
-    height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: var(--radius-md);
-    border: 1px solid hsl(var(--border));
-    background-color: hsl(var(--background));
-    color: hsl(var(--muted-foreground));
-    cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-  }
-
-  .header-messages:hover {
-    background-color: hsl(var(--accent-primary) / 0.1);
-    color: hsl(var(--accent-primary));
-    border-color: hsl(var(--accent-primary) / 0.25);
-  }
-
-  .header-messages-badge {
-    position: absolute;
-    top: -4px;
-    right: -4px;
-    min-width: 16px;
-    height: 16px;
-    padding: 0 4px;
-    background-color: hsl(var(--destructive));
-    color: hsl(var(--destructive-foreground));
-    border-radius: var(--radius);
-    font-size: var(--text-xs);
-    font-weight: var(--font-semibold);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 2px solid hsl(var(--background));
-  }
-
 }

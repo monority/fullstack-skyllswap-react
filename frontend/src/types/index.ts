@@ -56,16 +56,6 @@ export interface Match {
   compatibility: number;
 }
 
-export interface ApiStatus {
-  status: 'ok' | 'down' | 'checking';
-}
-
-export interface AuthFormData {
-  name: string;
-  email: string;
-  password: string;
-}
-
 export interface ProfileFormData {
   city: string;
   availability: Availability;
@@ -76,18 +66,6 @@ export interface ProfileFormData {
 export interface MatchFilters {
   city: string;
   availability: string;
-}
-
-export interface RoadMapItem {
-  id: number;
-  label: string;
-  status: 'done' | 'in-progress' | 'todo';
-}
-
-export interface RoadMapStatusLabels {
-  done: string;
-  'in-progress': string;
-  todo: string;
 }
 
 export interface AvailabilityOption {

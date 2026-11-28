@@ -55,7 +55,6 @@ export const useMessaging = (
   const convPollingIntervalRef = useRef<ReturnType<typeof setInterval> | null>(
     null
   );
-  const hasUnreadUpdateRef = useRef(false);
 
   const {
     isConnected,
@@ -106,26 +105,30 @@ export const useMessaging = (
   }, [activeConvId, joinConversation, leaveConversation]);
 
   useEffect(() => {
-    onNewMessage(data => {
+    // onNewMessage retourne une fonction de désabonnement : elle DOIT être
+    // retournée comme cleanup, sinon les handlers s'accumulent à chaque
+    // changement de conversation.
+    const unsubscribe = onNewMessage(data => {
       const { message, conversationId } = data as {
         message: Message;
         conversationId: number;
       };
 
-      setConvMessages(prev => {
-        const lastMsg = prev[prev.length - 1];
-        if (prev.length > 0 && lastMsg && lastMsg.id === message.id) {
-          return prev;
-        }
-        return [...prev, message];
-      });
-
-      hasUnreadUpdateRef.current = conversationId !== activeConvId;
+      if (conversationId === activeConvId) {
+        setConvMessages(prev => {
+          const lastMsg = prev[prev.length - 1];
+          if (prev.length > 0 && lastMsg && lastMsg.id === message.id) {
+            return prev;
+          }
+          return [...prev, message];
+        });
+      }
     });
+    return unsubscribe;
   }, [onNewMessage, activeConvId]);
 
   useEffect(() => {
-    onConversationUpdated(async () => {
+    const unsubscribe = onConversationUpdated(async () => {
       try {
         const res = await apiFetch('/api/conversations');
         if (res.ok) {
@@ -136,6 +139,7 @@ export const useMessaging = (
         // no-op
       }
     });
+    return unsubscribe;
   }, [onConversationUpdated, apiFetch]);
 
   useEffect(() => {

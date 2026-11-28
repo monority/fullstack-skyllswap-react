@@ -44,7 +44,10 @@ export function Seo({
 
       <meta name="robots" content="index, follow" />
       <meta name="author" content="Skyllswap" />
-      <meta name="keywords" content="échange compétences, apprentissage, partage,技能交换, skill swap, peer learning" />
+      <meta
+        name="keywords"
+        content="échange compétences, apprentissage, partage, skill swap, peer learning"
+      />
     </Helmet>
   );
 }

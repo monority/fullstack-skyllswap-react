@@ -1,8 +1,10 @@
-import { memo, useState, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import Input from '../UI/Input';
 import Button from '../UI/Button';
-import { truncateText, escapeHtml } from '../../utils';
-import type { Conversation, Message, User } from '../../types';
+import { truncateText } from '../../utils';
+import { useAuthContext } from '../../context/AuthContext';
+import { useMessagingContext } from '../../context/MessagingContext';
+import type { Conversation, Message } from '../../types';
 
 interface ConversationItemProps {
   conversation: Conversation;
@@ -28,24 +30,20 @@ function ConversationItem({
       type="button"
       className={`conv-item${isActive ? ' active' : ''}${isUnread ? ' unread' : ''}`}
       onClick={onClick}
-      data-name={escapeHtml(other?.name || 'Utilisateur')}
-      title={escapeHtml(other?.name || 'Utilisateur')}
+      data-name={other?.name || 'Utilisateur'}
+      title={other?.name || 'Utilisateur'}
     >
-      <div className="conv-avatar">
-        {firstLetter}
-      </div>
+      <div className="conv-avatar">{firstLetter}</div>
       <div className="conv-content">
         <div className="conv-header">
-          <span className="conv-name">
-            {escapeHtml(other?.name || 'Utilisateur')}
-          </span>
+          <span className="conv-name">{other?.name || 'Utilisateur'}</span>
           {isUnread && (
             <span className="conv-unread-badge" aria-label="Nouveau message" />
           )}
         </div>
         {lastMsg && (
           <span className="conv-preview">
-            {truncateText(escapeHtml(lastMsg.content), 35)}
+            {truncateText(lastMsg.content, 35)}
           </span>
         )}
       </div>
@@ -71,7 +69,7 @@ function ConversationList({
   if (conversations.length === 0) {
     return (
       <p className="hint">
-        Aucune conversation. Demarre un match et clique &quot;Contacter&quot;.
+        Aucune conversation. Démarre un match et clique &quot;Contacter&quot;.
       </p>
     );
   }
@@ -100,8 +98,8 @@ interface MessageBubbleProps {
 function MessageBubble({ message, isMine }: MessageBubbleProps) {
   return (
     <div className={`msg-bubble ${isMine ? 'mine' : 'theirs'}`}>
-      <span className="msg-content">{escapeHtml(message.content)}</span>
-      <span className="msg-meta">{escapeHtml(message.sender?.name || '')}</span>
+      <span className="msg-content">{message.content}</span>
+      <span className="msg-meta">{message.sender?.name || ''}</span>
     </div>
   );
 }
@@ -133,29 +131,42 @@ function MessageThread({
 }: MessageThreadProps) {
   if (!activeConvId) {
     return (
-      <p className="hint">Selectionne une conversation ou demarre un match.</p>
+      <p className="hint">Sélectionne une conversation ou démarre un match.</p>
     );
   }
 
-  const other = activeConversation?.participants.find(p => p.id !== currentUserId);
+  const other = activeConversation?.participants.find(
+    p => p.id !== currentUserId
+  );
   const firstLetter = other?.name?.charAt(0).toUpperCase() || '?';
 
   return (
     <>
       <div className="thread-header">
         {onBack && (
-          <button className="thread-header-back" onClick={onBack} aria-label="Retour aux conversations">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <button
+            className="thread-header-back"
+            onClick={onBack}
+            aria-label="Retour aux conversations"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
               <polyline points="15 18 9 12 15 6"></polyline>
             </svg>
           </button>
         )}
         <div className="thread-header-avatar">{firstLetter}</div>
-        <div className="thread-header-name">{escapeHtml(other?.name || 'Utilisateur')}</div>
+        <div className="thread-header-name">{other?.name || 'Utilisateur'}</div>
       </div>
       <div className="messages-area">
         {messages.length === 0 ? (
-          <p className="hint">Aucun message. Ecris le premier !</p>
+          <p className="hint">Aucun message. Écris le premier !</p>
         ) : (
           messages.map(msg => (
             <MessageBubble
@@ -171,7 +182,7 @@ function MessageThread({
         <Input
           value={newMessage}
           onChange={e => onNewMessageChange(e.target.value)}
-          placeholder="Ecris un message..."
+          placeholder="Écris un message..."
           maxLength={500}
           required
         />
@@ -183,48 +194,42 @@ function MessageThread({
   );
 }
 
-interface MessagingPanelProps {
-  currentUser: User | null;
-  conversations: Conversation[];
-  activeConvId: number | null;
-  onSelectConversation: (convId: number) => void;
-  messages: Message[];
-  newMessage: string;
-  onNewMessageChange: (value: string) => void;
-  onSendMessage: (event: React.FormEvent) => void;
-  messagesEndRef: React.RefObject<HTMLDivElement | null>;
-  isUnread: (conv: Conversation) => boolean;
-  sending: boolean;
-}
+function MessagingPanel() {
+  const { currentUser } = useAuthContext();
+  const {
+    conversations,
+    activeConvId,
+    selectConversation: onSelectConversation,
+    convMessages: messages,
+    newMessage,
+    setNewMessage: onNewMessageChange,
+    sendMessage: onSendMessage,
+    messagesEndRef,
+    isUnread,
+    messagingSending: sending,
+  } = useMessagingContext();
 
-function MessagingPanel({
-  currentUser,
-  conversations,
-  activeConvId,
-  onSelectConversation,
-  messages,
-  newMessage,
-  onNewMessageChange,
-  onSendMessage,
-  messagesEndRef,
-  isUnread,
-  sending,
-}: MessagingPanelProps) {
   const [showThreadMobile, setShowThreadMobile] = useState(false);
-  const unreadConversationCount = conversations.filter(conv => isUnread(conv)).length;
-  const activeConversation = conversations.find(c => c.id === activeConvId) || null;
+  const unreadConversationCount = conversations.filter(conv =>
+    isUnread(conv)
+  ).length;
+  const activeConversation =
+    conversations.find(c => c.id === activeConvId) || null;
 
-  const handleSelectConversation = useCallback((convId: number) => {
-    onSelectConversation(convId);
-    setShowThreadMobile(true);
-  }, [onSelectConversation]);
+  const handleSelectConversation = useCallback(
+    (convId: number) => {
+      onSelectConversation(convId);
+      setShowThreadMobile(true);
+    },
+    [onSelectConversation]
+  );
 
   const handleBackToList = useCallback(() => {
     setShowThreadMobile(false);
   }, []);
 
   if (!currentUser) {
-    return <p className="hint">Connecte-toi pour acceder a la messagerie.</p>;
+    return <p className="hint">Connecte-toi pour accéder à la messagerie.</p>;
   }
 
   const showThread = activeConvId && showThreadMobile;
@@ -233,23 +238,41 @@ function MessagingPanel({
     <div className="messaging-shell">
       <div className="messaging-hero">
         <div className="messaging-hero__icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
             <path d="M8 10h8M8 14h5" />
           </svg>
         </div>
         <div className="messaging-hero__body">
           <p className="messaging-hero__eyebrow">Messagerie</p>
-          <h3 className="messaging-hero__title">Discussions en cours et échanges rapides.</h3>
-          <p className="messaging-hero__text">Retrouvez vos conversations, repérez les nouveaux messages et gardez le contexte sous les yeux.</p>
+          <h3 className="messaging-hero__title">
+            Discussions en cours et échanges rapides.
+          </h3>
+          <p className="messaging-hero__text">
+            Retrouvez vos conversations, repérez les nouveaux messages et gardez
+            le contexte sous les yeux.
+          </p>
         </div>
         <div className="messaging-hero__stats">
-          <span className="messaging-hero__pill messaging-hero__pill--active">{conversations.length} conversations</span>
-          <span className="messaging-hero__pill messaging-hero__pill--unread">{unreadConversationCount} non lues</span>
+          <span className="messaging-hero__pill messaging-hero__pill--active">
+            {conversations.length} conversations
+          </span>
+          <span className="messaging-hero__pill messaging-hero__pill--unread">
+            {unreadConversationCount} non lues
+          </span>
         </div>
       </div>
 
-      <div className={`messaging-layout${showThread ? ' messaging-layout--thread-open' : ''}`}>
+      <div
+        className={`messaging-layout${showThread ? ' messaging-layout--thread-open' : ''}`}
+      >
         <ConversationList
           conversations={conversations}
           currentUserId={currentUser.id}
@@ -276,4 +299,4 @@ function MessagingPanel({
   );
 }
 
-export default memo(MessagingPanel);
+export default MessagingPanel;

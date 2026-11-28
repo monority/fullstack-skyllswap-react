@@ -1,5 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  act,
+} from '@testing-library/react';
 import AuthForm from '../../components/Auth/AuthForm';
 
 const mockLogin = vi.fn();
@@ -22,7 +28,9 @@ describe('AuthForm', () => {
 
   it('should render login form by default', () => {
     render(<TestWrapper />);
-    expect(screen.getByPlaceholderText(/email@exemple.com/i)).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText(/email@exemple.com/i)
+    ).toBeInTheDocument();
     expect(screen.getByPlaceholderText(/••••••••/i)).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: /me connecter/i })
@@ -34,7 +42,7 @@ describe('AuthForm', () => {
     fireEvent.click(screen.getByRole('button', { name: /inscription/i }));
     expect(screen.getByPlaceholderText(/ton pseudo/i)).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: /creer mon compte/i })
+      screen.getByRole('button', { name: /créer mon compte/i })
     ).toBeInTheDocument();
   });
 
@@ -75,7 +83,9 @@ describe('AuthForm', () => {
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: /creer mon compte/i }));
+      fireEvent.click(
+        screen.getByRole('button', { name: /créer mon compte/i })
+      );
     });
 
     await waitFor(() => {

@@ -1,8 +1,8 @@
 import { forwardRef, type ButtonHTMLAttributes } from 'react';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive';
-  size?: 'sm' | 'default' | 'lg' | 'icon';
+  variant?: 'primary' | 'secondary';
+  size?: 'sm' | 'default';
   loading?: boolean;
 }
 
@@ -30,7 +30,10 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
       {...props}
     >
       {loading ? (
-        <span className="loader-spinner" style={{ width: '1rem', height: '1rem', borderWidth: '2px' }} />
+        <span
+          className="loader-spinner"
+          style={{ width: '1rem', height: '1rem', borderWidth: '2px' }}
+        />
       ) : (
         children
       )}
