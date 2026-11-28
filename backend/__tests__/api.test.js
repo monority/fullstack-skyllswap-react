@@ -38,12 +38,16 @@ mockPrisma.refreshToken = {
     create: jest.fn(),
 };
 
+mockPrisma.user.count = jest.fn();
 mockPrisma.skill = {
     findMany: jest.fn(),
     findUnique: jest.fn(),
     update: jest.fn(),
     create: jest.fn(),
+    count: jest.fn(),
 };
+
+mockPrisma.conversation.count = jest.fn();
 
 jest.mock('@prisma/client', () => ({
     PrismaClient: jest.fn(() => mockPrisma),
@@ -113,6 +117,17 @@ describe('API basic behavior', () => {
 
         expect(response.status).toBe(401);
         expect(response.body.message).toBe('Unauthorized');
+    });
+
+    test('GET /api/stats renvoie les compteurs publics', async () => {
+        mockPrisma.user.count.mockResolvedValueOnce(42);
+        mockPrisma.skill.count.mockResolvedValueOnce(12);
+        mockPrisma.conversation.count.mockResolvedValueOnce(7);
+
+        const response = await request(app).get('/api/stats');
+
+        expect(response.status).toBe(200);
+        expect(response.body).toEqual({ members: 42, skills: 12, exchanges: 7 });
     });
 
     test('GET /api/skills renvoie le catalogue depuis la base', async () => {

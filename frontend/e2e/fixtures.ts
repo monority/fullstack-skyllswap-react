@@ -148,6 +148,8 @@ export async function installApiMocks(page: Page, options: MockOptions = {}) {
         body: JSON.stringify(data),
       });
 
+    if (path === '/api/stats')
+      return json({ members: 42, skills: 12, exchanges: 7 });
     if (path === '/api/health')
       return json({ status: 'ok', service: 'skyllswap-api' });
     if (path === '/api/skills')
