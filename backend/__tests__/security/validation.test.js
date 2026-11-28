@@ -1,8 +1,16 @@
 const request = require('supertest');
 
-const mockPrisma = { user: { findUnique: jest.fn() } };
+const mockPrisma = {
+    $transaction: jest.fn((arg) => (Array.isArray(arg) ? Promise.all(arg) : arg(mockPrisma))),
+    user: {
+        findUnique: jest.fn(),
+        create: jest.fn(),
+    },
+    csrfToken: { upsert: jest.fn() },
+    refreshToken: { deleteMany: jest.fn(), create: jest.fn() },
+};
 jest.mock('@prisma/client', () => ({ PrismaClient: jest.fn(() => mockPrisma) }));
-const { app } = require('../../index');
+const { app } = require('../../src/index');
 
 describe('Input Validation', () => {
     test('rejects name too short', async () => {
@@ -26,7 +34,15 @@ describe('Input Validation', () => {
     });
 
     test('accepts valid data (basic validation)', async () => {
+        mockPrisma.user.findUnique.mockResolvedValueOnce(null);
+        mockPrisma.user.create.mockResolvedValueOnce({
+            id: 1,
+            name: 'Test User',
+            email: 'test@test.com',
+            profile: null,
+        });
+
         const response = await request(app).post('/api/auth/register').send({ name: 'Test User', email: 'test@test.com', password: 'password123' });
-        expect([200, 201, 400, 409, 500]).toContain(response.status);
+        expect(response.status).toBe(201);
     });
 });

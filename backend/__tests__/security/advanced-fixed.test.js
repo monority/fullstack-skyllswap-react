@@ -3,13 +3,22 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 
 const mockPrisma = {
+    $transaction: jest.fn((arg) => (Array.isArray(arg) ? Promise.all(arg) : arg(mockPrisma))),
     user: { findUnique: jest.fn(), create: jest.fn() },
     profile: { findUnique: jest.fn(), update: jest.fn() },
     csrfToken: { findUnique: jest.fn() },
     refreshToken: { findUnique: jest.fn(), deleteMany: jest.fn(), create: jest.fn() }
 };
 jest.mock('@prisma/client', () => ({ PrismaClient: jest.fn(() => mockPrisma) }));
-const { app } = require('../../index');
+
+// App fraîche à chaque test : les limiteurs (authLimiter max 10/15 min) sont
+// en mémoire et sinon se partagent un budget d'un test à l'autre.
+let app;
+beforeEach(() => {
+    jest.resetModules();
+    jest.clearAllMocks();
+    app = require('../../src/index').app;
+});
 
 describe('Advanced Security Tests', () => {
     beforeEach(() => {
@@ -23,7 +32,8 @@ describe('Advanced Security Tests', () => {
             email: 'test@test.com',
             password: 'password123'
         });
-        expect([400, 500]).toContain(response.status);
+        expect(response.status).toBe(400);
+        expect(response.body.message).toContain('between 2 and 40 chars');
     });
 
     test('rejects SQL injection in email field', async () => {
@@ -32,29 +42,61 @@ describe('Advanced Security Tests', () => {
             email: "test@test.com'; DROP TABLE users;--",
             password: 'password123'
         });
-        expect([400, 500]).toContain(response.status);
+        expect(response.status).toBe(400);
+        expect(response.body.message).toBe('invalid email format');
     });
 
-    test('rejects XSS payload in name field', async () => {
+    test('stores XSS payload in name without server-side sanitization (escaping is done at render time)', async () => {
+        mockPrisma.user.findUnique.mockResolvedValue(null);
+        mockPrisma.user.create.mockResolvedValue({
+            id: 1,
+            name: '<script>alert("xss")</script>',
+            email: 'test@test.com',
+            profile: null
+        });
+
         const response = await request(app).post('/api/auth/register').send({
             name: '<script>alert("xss")</script>',
             email: 'test@test.com',
             password: 'password123'
         });
-        expect([400, 201, 500]).toContain(response.status);
+        expect(response.status).toBe(201);
+        // Le nom est stocké tel quel : c'est le rendu (React) qui échappe.
+        expect(mockPrisma.user.create).toHaveBeenCalledWith(
+            expect.objectContaining({
+                data: expect.objectContaining({ name: '<script>alert("xss")</script>' })
+            })
+        );
     });
 
-    test('validates password strength', async () => {
+    test('accepts any password of at least 8 chars (length-only policy, no common-password check)', async () => {
         const weakPasswords = ['12345678', 'password', 'abcdefgh', 'qwertyui'];
 
         for (const password of weakPasswords) {
+            mockPrisma.user.findUnique.mockResolvedValue(null);
+            mockPrisma.user.create.mockResolvedValue({
+                id: 1,
+                name: 'Test User',
+                email: 'test@test.com',
+                profile: null
+            });
+
             const response = await request(app).post('/api/auth/register').send({
                 name: 'Test User',
                 email: 'test@test.com',
                 password: password
             });
-            expect([400, 201, 500]).toContain(response.status);
+            expect(response.status).toBe(201);
         }
+    });
+
+    test('rejects passwords shorter than 8 chars', async () => {
+        const response = await request(app).post('/api/auth/register').send({
+            name: 'Test User',
+            email: 'test@test.com',
+            password: 'short'
+        });
+        expect(response.status).toBe(400);
     });
 
     test('rejects malformed JSON in request body', async () => {
@@ -62,15 +104,15 @@ describe('Advanced Security Tests', () => {
             .post('/api/auth/register')
             .set('Content-Type', 'application/json')
             .send('{malformed json');
-        expect([400, 500]).toContain(response.status);
+        expect(response.status).toBe(400);
     });
 
     test('rejects excessively large request body', async () => {
-        const largeBody = { data: 'A'.repeat(200000) }; // 200KB
+        const largeBody = { data: 'A'.repeat(200000) }; // 200KB > limite 100kb
         const response = await request(app)
             .post('/api/auth/register')
             .send(largeBody);
-        expect([400, 413, 500]).toContain(response.status);
+        expect(response.status).toBe(413);
     });
 
     test('validates content-type header', async () => {
@@ -78,7 +120,8 @@ describe('Advanced Security Tests', () => {
             .post('/api/auth/register')
             .set('Content-Type', 'text/plain')
             .send('name=test&email=test@test.com&password=test123');
-        expect([400, 415, 500]).toContain(response.status);
+        // express.json ignore un body non-JSON : les champs requis manquent -> 400
+        expect(response.status).toBe(400);
     });
 
     test('rejects path traversal attempts', async () => {
@@ -86,7 +129,8 @@ describe('Advanced Security Tests', () => {
 
         for (const path of paths) {
             const response = await request(app).get(`/api/${path}`);
-            expect([404, 400, 500]).toContain(response.status);
+            expect(response.status).toBe(404);
+            expect(response.body.message).toBe('Not found');
         }
     });
 
@@ -131,19 +175,18 @@ describe('Advanced Security Tests', () => {
             password: 'password123'
         });
 
-        // Vérifier les attributs des cookies
+        expect(response.status).toBe(200);
         const cookies = response.headers['set-cookie'];
         expect(cookies).toBeDefined();
 
-        if (cookies) {
-            const sessionCookie = cookies.find(c => c.includes('skyllswap_session'));
-            expect(sessionCookie).toBeDefined();
+        const sessionCookie = cookies.find(c => c.includes('skyllswap_session'));
+        expect(sessionCookie).toBeDefined();
+        expect(sessionCookie).toContain('HttpOnly');
+        expect(sessionCookie).toContain('Path=/');
 
-            if (sessionCookie) {
-                expect(sessionCookie).toContain('HttpOnly');
-                expect(sessionCookie).toContain('Path=/');
-            }
-        }
+        const refreshCookie = cookies.find(c => c.includes('skyllswap_refresh'));
+        expect(refreshCookie).toBeDefined();
+        expect(refreshCookie).toContain('HttpOnly');
     });
 
     test('detects and blocks rapid fire requests', async () => {
@@ -199,13 +242,8 @@ describe('Security Headers Validation', () => {
         expect(response.headers['referrer-policy']).toBeDefined();
     });
 
-    test('HSTS header is present in production mode', async () => {
-        const originalEnv = process.env.NODE_ENV;
-        process.env.NODE_ENV = 'production';
-
+    test('HSTS header is always present (set unconditionally by helmet config)', async () => {
         const response = await request(app).get('/api/health');
         expect(response.headers['strict-transport-security']).toBeDefined();
-
-        process.env.NODE_ENV = originalEnv;
     });
 });

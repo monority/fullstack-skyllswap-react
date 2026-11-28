@@ -1,6 +1,5 @@
-// Fichier temporaire pour Render
-// Render exécute 'node check-env.js && npm start' même si nous avons modifié render.yaml
-// Ce fichier ne fait rien d'autre que de passer
-console.log('✅ check-env.js - Fichier temporaire pour Render');
-console.log('Les variables d\'environnement seront vérifiées dans index.ts');
+// Fichier requis par la Start Command Render ('node check-env.js && npm start').
+// No-op volontaire : les variables d'environnement critiques (JWT_SECRET,
+// DATABASE_URL...) sont validées au boot dans src/index.ts et src/config.ts.
+console.log('✅ check-env.js - OK, les variables seront validées au boot (src/config.ts)');
 process.exit(0);
