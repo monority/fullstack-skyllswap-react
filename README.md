@@ -50,7 +50,7 @@ Les e2e interceptent `/api/**` via `frontend/e2e/fixtures.ts` : aucun serveur à
 ## Build & typecheck
 
 ```bash
-pnpm build          # front (vite) + back (tsc -> dist/)
+pnpm build          # front (vite) ; back : exécution TS directe via tsx, pas de build
 pnpm --dir backend typecheck
 pnpm lint           # ESLint front (react-hooks inclus sur le TS)
 ```
@@ -93,5 +93,5 @@ frontend/
 ## Déploiement
 
 - Frontend : Vercel (`frontend/vercel.json`)
-- Backend : Render (`npm start` → `prestart` compile le TS) + Neon PostgreSQL
+- Backend : Render (`npm start` → tsx exécute le TS directement ; le typecheck tourne en CI) + Neon PostgreSQL
 - CI GitHub Actions : lint/typecheck/tests front, tests + couverture back, Playwright, déploiements via secrets (`RENDER_DEPLOY_HOOK`, `VERCEL_*` — voir `.github/SECRETS_SETUP.md`)
