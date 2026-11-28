@@ -21,10 +21,9 @@ export interface User {
 
 export interface Skill {
   id: number;
-  title: string;
-  level: string;
-  offers: number;
-  needs: number;
+  slug: string;
+  label: string;
+  usageCount: number;
 }
 
 export interface Participant {
@@ -59,8 +58,8 @@ export interface Match {
 export interface ProfileFormData {
   city: string;
   availability: Availability;
-  offersText: string;
-  needsText: string;
+  offers: string[];
+  needs: string[];
 }
 
 export interface MatchFilters {

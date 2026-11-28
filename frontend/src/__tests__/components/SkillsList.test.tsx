@@ -4,9 +4,9 @@ import SkillsList from '../../components/Skills/SkillsList';
 import type { Skill } from '../../types';
 
 const mockSkills: Skill[] = [
-  { id: 1, title: 'JavaScript', level: 'Intermediaire', offers: 14, needs: 9 },
-  { id: 2, title: 'React', level: 'Avance', offers: 12, needs: 18 },
-  { id: 3, title: 'Python', level: 'Debutant', offers: 8, needs: 12 },
+  { id: 1, slug: 'react', label: 'React', usageCount: 5 },
+  { id: 2, slug: 'design-ui', label: 'Design UI', usageCount: 3 },
+  { id: 3, slug: 'python', label: 'Python', usageCount: 1 },
 ];
 
 describe('SkillsList', () => {
@@ -23,9 +23,23 @@ describe('SkillsList', () => {
         isLoading={false}
       />
     );
-    expect(screen.getByText('JavaScript')).toBeInTheDocument();
     expect(screen.getByText('React')).toBeInTheDocument();
+    expect(screen.getByText('Design UI')).toBeInTheDocument();
     expect(screen.getByText('Python')).toBeInTheDocument();
+  });
+
+  it('should display member usage badges', () => {
+    render(
+      <SkillsList
+        skills={mockSkills}
+        query=""
+        onQueryChange={vi.fn()}
+        isLoading={false}
+      />
+    );
+    expect(screen.getByText('5 membres')).toBeInTheDocument();
+    expect(screen.getByText('3 membres')).toBeInTheDocument();
+    expect(screen.getByText('1 membre')).toBeInTheDocument();
   });
 
   it('should show loading state', () => {
@@ -68,18 +82,5 @@ describe('SkillsList', () => {
     });
 
     expect(onQueryChange).toHaveBeenCalledWith('Java');
-  });
-
-  it('should display skill levels', () => {
-    render(
-      <SkillsList
-        skills={mockSkills}
-        query=""
-        onQueryChange={vi.fn()}
-        isLoading={false}
-      />
-    );
-    expect(screen.getByText(/intermediaire/i)).toBeInTheDocument();
-    expect(screen.getByText(/avance/i)).toBeInTheDocument();
   });
 });

@@ -1,5 +1,7 @@
+import { slugifySkill } from './skills';
+
 const toNormalizedSet = (items: readonly string[] | null | undefined) =>
-    new Set((items || []).map((item) => item.toString().trim().toLowerCase()).filter(Boolean));
+    new Set((items || []).map((item) => slugifySkill(item)).filter(Boolean));
 
 export const countOverlap = (
     left: readonly string[] | null | undefined,

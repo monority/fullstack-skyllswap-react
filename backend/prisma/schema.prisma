@@ -64,5 +64,13 @@ model RefreshToken {
   userId      Int
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   expiresAt   DateTime
-  createdAt   DateTime  @default(now())
+  createdAt   DateTime @default(now())
+}
+
+model Skill {
+  id         Int      @id @default(autoincrement())
+  slug       String   @unique
+  label      String   @unique
+  usageCount Int      @default(0)
+  createdAt  DateTime @default(now())
 }

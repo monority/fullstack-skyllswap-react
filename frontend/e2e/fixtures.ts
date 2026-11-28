@@ -19,15 +19,9 @@ export const mockUser = {
 };
 
 export const mockSkills = [
-  { id: 1, title: 'JavaScript', level: 'Intermediaire', offers: 14, needs: 9 },
-  { id: 2, title: 'Design UI', level: 'Debutant', offers: 6, needs: 19 },
-  {
-    id: 3,
-    title: 'Photographie',
-    level: 'Intermediaire',
-    offers: 11,
-    needs: 7,
-  },
+  { id: 1, slug: 'javascript', label: 'JavaScript', usageCount: 5 },
+  { id: 2, slug: 'design-ui', label: 'Design UI', usageCount: 3 },
+  { id: 3, slug: 'photographie', label: 'Photographie', usageCount: 2 },
 ];
 
 export const mockMatches = {

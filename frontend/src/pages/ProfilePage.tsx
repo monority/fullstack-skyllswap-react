@@ -1,21 +1,23 @@
 import { ProfileForm } from '../components';
 import { useAuthContext } from '../context/AuthContext';
+import { useAppData } from '../context/AppDataContext';
 import { useProfile } from '../hooks/useProfile';
-import { parseCommaSeparated } from '../utils';
 
 export default function ProfilePage() {
   const { currentUser, apiFetch, authResolved } = useAuthContext();
+  const { skills } = useAppData();
   const {
     profileForm,
     updateProfileField,
+    updateProfileSkills,
     saveProfile,
     profileLoading,
     profileSaving,
     profileMessage,
   } = useProfile(currentUser, apiFetch, authResolved);
 
-  const profileOffersCount = parseCommaSeparated(profileForm.offersText).length;
-  const profileNeedsCount = parseCommaSeparated(profileForm.needsText).length;
+  const offersCount = profileForm.offers.length;
+  const needsCount = profileForm.needs.length;
 
   return (
     <div className="main-section">
@@ -66,17 +68,13 @@ export default function ProfilePage() {
           </div>
           <div className="profile-hero__stats">
             <div className="profile-hero__stat profile-hero__stat--offers">
-              <span className="profile-hero__stat-value">
-                {profileOffersCount}
-              </span>
+              <span className="profile-hero__stat-value">{offersCount}</span>
               <span className="profile-hero__stat-label">
                 Compétences proposées
               </span>
             </div>
             <div className="profile-hero__stat profile-hero__stat--needs">
-              <span className="profile-hero__stat-value">
-                {profileNeedsCount}
-              </span>
+              <span className="profile-hero__stat-value">{needsCount}</span>
               <span className="profile-hero__stat-label">
                 Compétences recherchées
               </span>
@@ -96,6 +94,8 @@ export default function ProfilePage() {
         <ProfileForm
           form={profileForm}
           onUpdateField={updateProfileField}
+          onUpdateSkills={updateProfileSkills}
+          suggestions={skills}
           onSave={saveProfile}
           loading={profileLoading}
           saving={profileSaving}

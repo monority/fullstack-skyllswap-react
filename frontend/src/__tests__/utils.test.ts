@@ -1,31 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseCommaSeparated, truncateText } from '../utils';
-
-describe('parseCommaSeparated', () => {
-  it('should parse comma separated values', () => {
-    expect(parseCommaSeparated('React, Node.js, Python')).toEqual([
-      'React',
-      'Node.js',
-      'Python',
-    ]);
-  });
-
-  it('should trim whitespace', () => {
-    expect(parseCommaSeparated('React , Node.js , Python')).toEqual([
-      'React',
-      'Node.js',
-      'Python',
-    ]);
-  });
-
-  it('should filter empty values', () => {
-    expect(parseCommaSeparated('React, , Python')).toEqual(['React', 'Python']);
-  });
-
-  it('should return empty array for empty string', () => {
-    expect(parseCommaSeparated('')).toEqual([]);
-  });
-});
+import { truncateText } from '../utils';
 
 describe('truncateText', () => {
   it('should truncate long text', () => {
