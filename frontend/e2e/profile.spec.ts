@@ -18,12 +18,20 @@ test.describe('Profil', () => {
   });
 
   test('le formulaire de profil est prérempli', async ({ page }) => {
-    await expect(page.locator('.profile-form input').first()).toHaveValue(
+    await expect(page.locator('#profile-city')).toHaveValue(
       mockUser.profile.city
     );
   });
 
-  test('les compteurs de compétences affichent les listes parsées', async ({
+  test('les compétences du profil apparaissent en chips', async ({ page }) => {
+    const chips = page.locator('.skills-picker__chip');
+    await expect(chips).toHaveCount(3);
+    await expect(chips.first()).toContainText('React');
+    await expect(chips.nth(1)).toContainText('Node.js');
+    await expect(chips.nth(2)).toContainText('Design UI');
+  });
+
+  test('les compteurs de compétences reflètent les listes', async ({
     page,
   }) => {
     await expect(

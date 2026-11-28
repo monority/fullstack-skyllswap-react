@@ -2,12 +2,15 @@ import { memo } from 'react';
 import Button from '../UI/Button';
 import Input from '../UI/Input';
 import Select from '../UI/Select';
+import SkillsPicker from '../UI/SkillsPicker';
 import { AVAILABILITY_OPTIONS } from '../../constants';
-import type { ProfileFormData } from '../../types';
+import type { ProfileFormData, Skill } from '../../types';
 
 interface ProfileFormProps {
   form: ProfileFormData;
-  onUpdateField: (key: keyof ProfileFormData, value: string) => void;
+  onUpdateField: (key: 'city' | 'availability', value: string) => void;
+  onUpdateSkills: (key: 'offers' | 'needs', values: string[]) => void;
+  suggestions: Skill[];
   onSave: () => Promise<{ success: boolean }>;
   loading: boolean;
   saving: boolean;
@@ -17,6 +20,8 @@ interface ProfileFormProps {
 function ProfileForm({
   form,
   onUpdateField,
+  onUpdateSkills,
+  suggestions,
   onSave,
   loading,
   saving,
@@ -86,33 +91,23 @@ function ProfileForm({
           </span>
           <span className="profile-section-label">Compétences</span>
         </div>
-        <div className="form-field">
-          <label className="form-label" htmlFor="profile-offers">
-            Ce que je propose
-          </label>
-          <textarea
-            id="profile-offers"
-            className="input textarea"
-            value={form.offersText}
-            onChange={e => onUpdateField('offersText', e.target.value)}
-            placeholder="React, Design UI, Anglais"
-            rows={2}
-          />
-        </div>
+        <SkillsPicker
+          label="Ce que je propose"
+          id="profile-offers"
+          values={form.offers}
+          onChange={values => onUpdateSkills('offers', values)}
+          suggestions={suggestions}
+          placeholder="React, Design UI, Anglais..."
+        />
 
-        <div className="form-field">
-          <label className="form-label" htmlFor="profile-needs">
-            Ce que je recherche
-          </label>
-          <textarea
-            id="profile-needs"
-            className="input textarea"
-            value={form.needsText}
-            onChange={e => onUpdateField('needsText', e.target.value)}
-            placeholder="Node.js, Photographie, Cuisine"
-            rows={2}
-          />
-        </div>
+        <SkillsPicker
+          label="Ce que je recherche"
+          id="profile-needs"
+          values={form.needs}
+          onChange={values => onUpdateSkills('needs', values)}
+          suggestions={suggestions}
+          placeholder="Node.js, Photographie, Cuisine..."
+        />
       </div>
 
       <Button type="submit" disabled={saving || loading}>

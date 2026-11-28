@@ -11,8 +11,10 @@ export default function SkillsPage() {
   const visibleSkills = useMemo(() => {
     const normalized = debouncedQuery.trim().toLowerCase();
     if (!normalized) return skills;
-    return skills.filter(skill =>
-      skill.title.toLowerCase().includes(normalized)
+    return skills.filter(
+      skill =>
+        skill.label.toLowerCase().includes(normalized) ||
+        skill.slug.includes(normalized.replace(/\s+/g, '-'))
     );
   }, [skills, debouncedQuery]);
 

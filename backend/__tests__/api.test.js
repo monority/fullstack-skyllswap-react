@@ -38,6 +38,13 @@ mockPrisma.refreshToken = {
     create: jest.fn(),
 };
 
+mockPrisma.skill = {
+    findMany: jest.fn(),
+    findUnique: jest.fn(),
+    update: jest.fn(),
+    create: jest.fn(),
+};
+
 jest.mock('@prisma/client', () => ({
     PrismaClient: jest.fn(() => mockPrisma),
 }));
@@ -106,6 +113,25 @@ describe('API basic behavior', () => {
 
         expect(response.status).toBe(401);
         expect(response.body.message).toBe('Unauthorized');
+    });
+
+    test('GET /api/skills renvoie le catalogue depuis la base', async () => {
+        mockPrisma.skill.findMany.mockResolvedValueOnce([
+            { id: 1, slug: 'react', label: 'React', usageCount: 5 },
+            { id: 2, slug: 'design-ui', label: 'Design UI', usageCount: 3 },
+        ]);
+
+        const response = await request(app).get('/api/skills?q=rea');
+
+        expect(response.status).toBe(200);
+        expect(response.body.count).toBe(2);
+        expect(response.body.items[0]).toMatchObject({ slug: 'react', usageCount: 5 });
+        expect(mockPrisma.skill.findMany).toHaveBeenCalledWith(
+            expect.objectContaining({
+                where: expect.objectContaining({ OR: expect.any(Array) }),
+                orderBy: [{ usageCount: 'desc' }, { label: 'asc' }],
+            })
+        );
     });
 
     test('GET /api/auth/me with invalid token returns 401', async () => {
@@ -313,6 +339,45 @@ describe('API business flows with Prisma mocks', () => {
         expect(mockPrisma.profile.update).not.toHaveBeenCalled();
     });
 
+    test('PUT /api/profile/me synchronise le catalogue de compétences', async () => {
+        const token = signTestToken(21);
+        mockPrisma.profile.findUnique.mockResolvedValueOnce({
+            id: 1,
+            userId: 21,
+            city: 'Paris',
+            availability: 'flexible',
+            offers: ['React'],
+            needs: [],
+        });
+        mockPrisma.profile.update.mockResolvedValueOnce({
+            id: 1,
+            userId: 21,
+            city: 'Paris',
+            availability: 'flexible',
+            offers: ['React', 'Design UI'],
+            needs: [],
+        });
+        // 'react' est à delta 0 (inchangé, aucun appel) ; 'design-ui' est inconnu
+        mockPrisma.skill.findUnique.mockResolvedValueOnce(null);
+        mockPrisma.skill.update.mockResolvedValue({});
+        mockPrisma.skill.create.mockResolvedValue({});
+
+        const response = await request(app)
+            .put('/api/profile/me')
+            .set('Authorization', `Bearer ${token}`)
+            .set('x-csrf-token', 'test-csrf-token')
+            .send({ offers: ['React', 'Design UI'] });
+
+        expect(response.status).toBe(200);
+        expect(response.body.profile).toMatchObject({ offers: ['React', 'Design UI'] });
+        // 'react' inchangé (delta 0) : aucun appel au catalogue
+        expect(mockPrisma.skill.update).not.toHaveBeenCalled();
+        // 'design-ui' inconnu : création avec le libellé saisi
+        expect(mockPrisma.skill.create).toHaveBeenCalledWith(
+            expect.objectContaining({ data: { slug: 'design-ui', label: 'Design UI', usageCount: 1 } })
+        );
+    });
+
     test('GET /api/matches/me returns empty match when no candidates', async () => {
         const token = signTestToken(5);
         mockPrisma.user.findUnique.mockResolvedValueOnce({
@@ -411,6 +476,12 @@ describe('Pure helpers', () => {
         const total = countOverlap(['React', 'react', 'Node'], ['REACT', 'Vue']);
 
         expect(total).toBe(1);
+    });
+
+    test('countOverlap matches through slugs (accents and wording variants)', () => {
+        expect(countOverlap(['Création site web'], ['creation site web'])).toBe(1);
+        expect(countOverlap(['React JS'], ['react-js', 'Vue'])).toBe(1);
+        expect(countOverlap(['Cuisine italienne'], ['Cuisine française'])).toBe(0);
     });
 });
 

@@ -42,11 +42,3 @@ export const AVAILABILITY_OPTIONS = new Set([
     'flexible',
 ]);
 
-export const skills = [
-    { id: 1, title: 'JavaScript', level: 'Intermediaire', offers: 14, needs: 9 },
-    { id: 2, title: 'Design UI', level: 'Debutant', offers: 6, needs: 19 },
-    { id: 3, title: 'Photographie', level: 'Intermediaire', offers: 11, needs: 7 },
-    { id: 4, title: 'Anglais conversation', level: 'Tous niveaux', offers: 20, needs: 13 },
-    { id: 5, title: 'React', level: 'Intermediaire', offers: 12, needs: 18 },
-    { id: 6, title: 'Cuisine italienne', level: 'Debutant', offers: 8, needs: 15 },
-];

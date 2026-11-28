@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from 'react';
-import { parseCommaSeparated } from '../utils';
 import type { ProfileFormData, User, Availability } from '../types';
 import type { ApiFetch } from './useApi';
 
@@ -25,8 +24,8 @@ interface UpdateProfileResponse {
 const defaultProfileForm: ProfileFormData = {
   city: '',
   availability: 'flexible',
-  offersText: '',
-  needsText: '',
+  offers: [],
+  needs: [],
 };
 
 export const useProfile = (
@@ -63,11 +62,11 @@ export const useProfile = (
         setProfileForm({
           city: profile.city || '',
           availability: (profile.availability as Availability) || 'flexible',
-          offersText: (profile.offers || []).join(', '),
-          needsText: (profile.needs || []).join(', '),
+          offers: profile.offers || [],
+          needs: profile.needs || [],
         });
       } catch {
-        setProfileMessage('Erreur reseau pendant le chargement du profil.');
+        setProfileMessage('Erreur réseau pendant le chargement du profil.');
       } finally {
         setProfileLoading(false);
       }
@@ -77,10 +76,20 @@ export const useProfile = (
   }, [apiFetch, authResolved, currentUser]);
 
   const updateProfileField = useCallback(
-    (key: keyof ProfileFormData, value: string) => {
+    (key: 'city' | 'availability', value: string) => {
       setProfileForm(prev => ({
         ...prev,
         [key]: value,
+      }));
+    },
+    []
+  );
+
+  const updateProfileSkills = useCallback(
+    (key: 'offers' | 'needs', values: string[]) => {
+      setProfileForm(prev => ({
+        ...prev,
+        [key]: values,
       }));
     },
     []
@@ -94,8 +103,8 @@ export const useProfile = (
       const payload = {
         city: profileForm.city,
         availability: profileForm.availability,
-        offers: parseCommaSeparated(profileForm.offersText),
-        needs: parseCommaSeparated(profileForm.needsText),
+        offers: profileForm.offers,
+        needs: profileForm.needs,
       };
 
       const response = await apiFetch('/api/profile/me', {
@@ -106,7 +115,7 @@ export const useProfile = (
 
       const data = (await response.json()) as UpdateProfileResponse;
       if (!response.ok) {
-        setProfileMessage(data.message || 'Erreur de sauvegarde profil.');
+        setProfileMessage(data.message || 'Erreur de sauvegarde du profil.');
         return { success: false };
       }
 
@@ -114,13 +123,13 @@ export const useProfile = (
       setProfileForm({
         city: updated.city || '',
         availability: (updated.availability as Availability) || 'flexible',
-        offersText: (updated.offers || []).join(', '),
-        needsText: (updated.needs || []).join(', '),
+        offers: updated.offers || [],
+        needs: updated.needs || [],
       });
-      setProfileMessage('Profil enregistre.');
+      setProfileMessage('Profil enregistré.');
       return { success: true };
     } catch {
-      setProfileMessage('Impossible de joindre le serveur profil.');
+      setProfileMessage('Impossible de joindre le serveur pour le profil.');
       return { success: false };
     } finally {
       setProfileSaving(false);
@@ -130,6 +139,7 @@ export const useProfile = (
   return {
     profileForm,
     updateProfileField,
+    updateProfileSkills,
     saveProfile,
     profileLoading,
     profileSaving,

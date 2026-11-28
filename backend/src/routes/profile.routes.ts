@@ -6,6 +6,7 @@ import { authRequired } from '../middleware/auth';
 import { csrfProtection } from '../middleware/csrf';
 import { validateProfileUpdate } from '../services/validation';
 import { serializeProfile } from '../services/mappers';
+import { syncProfileSkills } from '../services/skills';
 
 const router = Router();
 
@@ -34,10 +35,21 @@ router.put('/api/profile/me', authRequired, csrfProtection, async (req, res) => 
             return res.status(400).json({ message: result.error ?? 'invalid payload' });
         }
 
+        const userId = Number(req.auth?.sub);
+        const existing = await prisma.profile.findUnique({ where: { userId } });
+
         const profile = await prisma.profile.update({
-            where: { userId: Number(req.auth?.sub) },
+            where: { userId },
             data: result.next,
         });
+
+        // Le catalogue s'aligne sur les usages réels des profils.
+        const nextOffers = result.next.offers ?? existing?.offers ?? [];
+        const nextNeeds = result.next.needs ?? existing?.needs ?? [];
+        await syncProfileSkills(
+            [...(existing?.offers ?? []), ...(existing?.needs ?? [])],
+            [...nextOffers, ...nextNeeds],
+        );
 
         return res.json({
             profile: serializeProfile(profile),
