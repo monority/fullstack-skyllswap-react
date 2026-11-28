@@ -13,14 +13,21 @@ interface AuthFormProps {
     password: string
   ) => Promise<{ success: boolean; message?: string }>;
   loading: boolean;
+  /** Compte de démonstration prérempli sur l'écran de connexion. */
+  demoAccount?: { email: string; password: string };
 }
 
-function AuthForm({ onLogin, onRegister, loading }: AuthFormProps) {
+function AuthForm({
+  onLogin,
+  onRegister,
+  loading,
+  demoAccount,
+}: AuthFormProps) {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [form, setForm] = useState({
     name: '',
-    email: '',
-    password: '',
+    email: demoAccount?.email ?? '',
+    password: demoAccount?.password ?? '',
   });
   const [message, setMessage] = useState('');
 
@@ -119,6 +126,8 @@ function AuthForm({ onLogin, onRegister, loading }: AuthFormProps) {
         <p className="hint" role="status">
           {message}
         </p>
+      ) : demoAccount && mode === 'login' ? (
+        <p className="hint">Compte démo prérempli : {demoAccount.email}</p>
       ) : null}
     </form>
   );

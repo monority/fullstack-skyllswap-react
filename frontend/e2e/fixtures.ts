@@ -118,15 +118,18 @@ export async function installApiMocks(page: Page, options: MockOptions = {}) {
     loginFails = false,
   } = options;
 
-  const corsHeaders = {
-    'Access-Control-Allow-Origin': 'http://localhost:5173',
-    'Access-Control-Allow-Credentials': 'true',
-  };
-
   await page.route('**/api/**', async route => {
     const request = route.request();
     const method = request.method();
     const path = new URL(request.url()).pathname;
+
+    // Echo de l'origine appelante : les e2e tournent sur un port dédié qui
+    // peut changer (baseURL du playwright.config).
+    const corsHeaders = {
+      'Access-Control-Allow-Origin':
+        request.headers().origin || 'http://localhost:5193',
+      'Access-Control-Allow-Credentials': 'true',
+    };
 
     if (apiDown) {
       return route.abort('failed');
