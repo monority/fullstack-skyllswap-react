@@ -1,26 +1,34 @@
 import { test, expect } from '@playwright/test';
+import { installApiMocks } from './fixtures';
 
-test.describe('Content Visibility Based on Auth', () => {
-  test.beforeEach(async ({ page }) => {
+test.describe('Routes protégées', () => {
+  test('un visiteur non connecté est renvoyé vers la landing', async ({
+    page,
+  }) => {
+    await installApiMocks(page, { authenticated: false });
+
+    await page.goto('/matches');
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('.auth-form')).toBeVisible();
+  });
+
+  test('un utilisateur connecté sur / est renvoyé vers /home', async ({
+    page,
+  }) => {
+    await installApiMocks(page, { authenticated: true });
+
     await page.goto('/');
+    await expect(page.getByTestId('nav-home')).toBeVisible();
+    await expect(page).toHaveURL(/\/home$/);
   });
 
-  test('sees login/register buttons', async ({ page }) => {
-    // Les boutons de connexion/inscription sont dans le formulaire d'auth
-    const authForm = page.locator('.auth-form');
-    await expect(authForm).toBeVisible();
-    await expect(authForm.getByRole('button', { name: /Connexion/i })).toBeVisible();
-    await expect(authForm.getByRole('button', { name: /Inscription/i })).toBeVisible();
-  });
+  test("l'accès direct aux sections protégées fonctionne connecté", async ({
+    page,
+  }) => {
+    await installApiMocks(page, { authenticated: true });
 
-  test('does not see logout button', async ({ page }) => {
-    // Pas de bouton de déconnexion car pas connecté
-    await expect(page.getByRole('button', { name: /se deconnecter/i })).not.toBeVisible();
-  });
-
-  test('sees auth form container', async ({ page }) => {
-    // Le formulaire d'auth est directement visible
-    const authForm = page.locator('.auth-form');
-    await expect(authForm).toBeVisible();
+    await page.goto('/messaging');
+    await expect(page.getByTestId('nav-home')).toBeVisible();
+    await expect(page.locator('.conv-list')).toBeVisible();
   });
 });

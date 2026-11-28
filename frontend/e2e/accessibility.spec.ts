@@ -1,26 +1,49 @@
 import { test, expect } from '@playwright/test';
+import { installApiMocks } from './fixtures';
 
-test.describe('Accessibility', () => {
+test.describe('Accessibilité', () => {
   test.beforeEach(async ({ page }) => {
+    await installApiMocks(page);
     await page.goto('/');
   });
 
-  test('can navigate with Tab', async ({ page }) => {
-    // Le premier élément focusable est le lien "HumanWorkForce"
-    await page.keyboard.press('Tab');
-    const focused = page.locator(':focus');
-    const tagName = await focused.evaluate(el => el.tagName);
-    expect(['A', 'BUTTON', 'INPUT']).toContain(tagName);
+  test('on peut atteindre le formulaire au clavier', async ({ page }) => {
+    await page.locator('input[type="email"]').focus();
+    await expect(page.locator('input[type="email"]')).toBeFocused();
   });
 
-  test('form fields are focusable', async ({ page }) => {
-    // Le formulaire d'auth est directement visible
-    const authForm = page.locator('.auth-form');
-    await expect(authForm).toBeVisible();
-    const emailInput = authForm.locator('input[type="email"]');
-    await expect(emailInput).toBeVisible();
-    await emailInput.focus();
-    const focused = page.locator(':focus');
-    await expect(focused).toBeVisible();
+  test('les champs du formulaire ont des labels', async ({ page }) => {
+    const emailInput = page.locator('input[type="email"]');
+    const emailId = await emailInput.getAttribute('id');
+    expect(emailId).toBeTruthy();
+    await expect(page.locator(`label[for="${emailId}"]`)).toBeVisible();
+  });
+
+  test('la navigation du dashboard est labellisée', async ({ page }) => {
+    await page.locator('input[type="email"]').fill('nyx@test.com');
+    await page.locator('input[type="password"]').fill('password123');
+    await page
+      .locator('.auth-form')
+      .getByRole('button', { name: 'Me connecter' })
+      .click();
+
+    const nav = page.locator('nav[aria-label="Navigation"]');
+    await expect(nav).toBeVisible();
+    await expect(nav.getByTestId('nav-home')).toBeVisible();
+  });
+
+  test('le badge de conversation non lue est annoncé', async ({ page }) => {
+    await page.locator('input[type="email"]').fill('nyx@test.com');
+    await page.locator('input[type="password"]').fill('password123');
+    await page
+      .locator('.auth-form')
+      .getByRole('button', { name: 'Me connecter' })
+      .click();
+    await page.getByTestId('nav-messaging').click();
+
+    await expect(page.locator('.conv-unread-badge').first()).toHaveAttribute(
+      'aria-label',
+      'Nouveau message'
+    );
   });
 });

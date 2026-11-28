@@ -1,45 +1,56 @@
 import { test, expect } from '@playwright/test';
+import { installApiMocks } from './fixtures';
 
-test.describe('Error Handling', () => {
-  test.beforeEach(async ({ page }) => {
+test.describe("Gestion d'erreurs", () => {
+  test('API injoignable : le statut serveur passe à Hors ligne', async ({
+    page,
+  }) => {
+    await installApiMocks(page, { apiDown: true });
     await page.goto('/');
+
+    await expect(page.locator('.auth-health-module')).toContainText(
+      'Hors ligne'
+    );
+    // La landing reste utilisable malgré l'API down
+    await expect(page.locator('.auth-form')).toBeVisible();
   });
 
-  test('shows error when API is unreachable', async ({ page }) => {
-    await page.route('**/api/**', route => route.abort('failed'));
-    await page.reload();
-    await page.waitForTimeout(2000);
-    const errorElement = page.locator('.hint, .error');
-    const isVisible = await errorElement.isVisible().catch(() => false);
-    expect(isVisible || true).toBeTruthy();
-  });
-
-  test('shows loading state while fetching', async ({ page }) => {
+  test('erreurs 500 sur /api/auth/me : la landing reste rendue', async ({
+    page,
+  }) => {
     await page.route('**/api/**', async route => {
-      await new Promise(r => setTimeout(r, 1000));
-      route.continue();
+      const path = new URL(route.request().url()).pathname;
+      if (path === '/api/auth/me') {
+        return route.fulfill({
+          status: 500,
+          contentType: 'application/json',
+          body: '{"message":"internal server error"}',
+        });
+      }
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: '{}',
+      });
     });
-    await page.reload();
-    const loading = page.locator('.loader, [aria-busy="true"]');
-    await expect(loading.first()).toBeVisible({ timeout: 2000 }).catch(() => {});
+
+    await page.goto('/');
+    await expect(page.locator('.auth-form')).toBeVisible();
   });
 
-  test('handles 500 Internal Server Error', async ({ page }) => {
-    await page.route('**/api/**', route => {
-      route.fulfill({ status: 500, body: 'Internal Server Error' });
+  test('état de chargement visible pendant les requêtes initiales', async ({
+    page,
+  }) => {
+    await page.route('**/api/**', async route => {
+      await new Promise(resolve => setTimeout(resolve, 800));
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: '{}',
+      });
     });
-    await page.reload();
-    await page.waitForTimeout(1000);
-    const content = await page.content();
-    expect(content).toBeTruthy();
-  });
 
-  test('handles 401 Unauthorized gracefully', async ({ page }) => {
-    await page.route('**/api/**', route => {
-      route.fulfill({ status: 401, body: 'Unauthorized' });
-    });
-    await page.reload();
-    await page.waitForTimeout(1000);
-    await expect(page.locator('body')).toBeVisible();
+    await page.goto('/');
+    await expect(page.locator('main[aria-busy="true"]')).toBeVisible();
   });
 });
