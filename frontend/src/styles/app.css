@@ -280,11 +280,7 @@
     flex-direction: column;
     gap: var(--space-2);
     padding: var(--space-4) var(--space-5);
-    background: linear-gradient(
-      180deg,
-      hsl(var(--card)),
-      hsl(var(--background))
-    );
+    background: hsl(var(--card));
     border: 1px solid hsl(var(--border));
     border-radius: var(--radius-md);
     border-top: 3px solid var(--stat-accent);
@@ -518,13 +514,7 @@
     margin-bottom: var(--space-4);
     border: 1px solid hsl(var(--border));
     border-radius: var(--radius-md);
-    background:
-      radial-gradient(
-        circle at top right,
-        hsl(var(--primary) / 0.12),
-        transparent 42%
-      ),
-      linear-gradient(180deg, hsl(var(--card)), hsl(var(--background)));
+    background: hsl(var(--card));
   }
 
   .profile-hero__art {
@@ -687,11 +677,7 @@
     padding: var(--space-4);
     border: 1px solid hsl(var(--border));
     border-radius: var(--radius-md);
-    background: linear-gradient(
-      180deg,
-      hsl(var(--card)),
-      hsl(var(--background))
-    );
+    background: hsl(var(--card));
   }
 
   .profile-section:first-child {
@@ -770,13 +756,7 @@
     align-items: center;
     justify-content: center;
     padding: var(--space-4);
-    background:
-      radial-gradient(
-        ellipse 80% 50% at 50% -10%,
-        hsl(240 5% 50% / 0.06) 0%,
-        transparent 60%
-      ),
-      hsl(var(--background));
+    background: hsl(var(--background));
   }
 
   @media (min-width: 640px) {
@@ -1082,27 +1062,15 @@
   }
 
   .auth-health-module__bar--on {
-    background: linear-gradient(
-      90deg,
-      hsl(var(--success) / 0),
-      hsl(var(--success))
-    );
+    background: hsl(var(--success));
   }
 
   .auth-health-module__bar--off {
-    background: linear-gradient(
-      90deg,
-      hsl(var(--destructive) / 0),
-      hsl(var(--destructive))
-    );
+    background: hsl(var(--destructive));
   }
 
   .auth-health-module__bar--checking {
-    background: linear-gradient(
-      90deg,
-      hsl(var(--warning) / 0),
-      hsl(var(--warning))
-    );
+    background: hsl(var(--warning));
     animation: health-bar-sweep 2s ease-in-out infinite;
   }
 
@@ -1273,13 +1241,7 @@
     padding: var(--space-4);
     border: 1px solid hsl(var(--border));
     border-radius: var(--radius-md);
-    background:
-      radial-gradient(
-        circle at top right,
-        hsl(var(--primary) / 0.12),
-        transparent 46%
-      ),
-      linear-gradient(180deg, hsl(var(--card)), hsl(var(--background)));
+    background: hsl(var(--card));
   }
 
   .skills-hero__icon {
@@ -1496,13 +1458,7 @@
     padding: var(--space-4);
     border: 1px solid hsl(var(--border));
     border-radius: var(--radius-md);
-    background:
-      radial-gradient(
-        circle at top right,
-        hsl(var(--success) / 0.12),
-        transparent 44%
-      ),
-      linear-gradient(180deg, hsl(var(--card)), hsl(var(--background)));
+    background: hsl(var(--card));
   }
 
   .matches-hero__icon {
@@ -1609,11 +1565,7 @@
     align-items: flex-start;
     gap: var(--space-3);
     padding: var(--space-3) var(--space-4);
-    background: linear-gradient(
-      180deg,
-      hsl(var(--card)),
-      hsl(var(--background))
-    );
+    background: hsl(var(--card));
     border: 1px solid hsl(var(--border));
     border-radius: var(--radius-sm);
     transition:
@@ -1654,11 +1606,7 @@
     position: absolute;
     inset: -6px;
     border-radius: 999px;
-    background: radial-gradient(
-      circle,
-      hsl(var(--success) / 0.16),
-      transparent 70%
-    );
+    background: hsl(var(--success) / 0.14);
   }
 
   .match-row__info {
@@ -1797,13 +1745,7 @@
 
   .match-preview {
     padding: var(--space-4);
-    background:
-      radial-gradient(
-        circle at top right,
-        hsl(var(--primary) / 0.08),
-        transparent 42%
-      ),
-      linear-gradient(180deg, hsl(var(--card)), hsl(var(--background)));
+    background: hsl(var(--card));
     border: 1px solid hsl(var(--border));
     border-radius: var(--radius-lg);
   }
@@ -1891,13 +1833,7 @@
     padding: var(--space-4);
     border: 1px solid hsl(var(--border));
     border-radius: var(--radius-md);
-    background:
-      radial-gradient(
-        circle at top right,
-        hsl(var(--primary) / 0.12),
-        transparent 44%
-      ),
-      linear-gradient(180deg, hsl(var(--card)), hsl(var(--background)));
+    background: hsl(var(--card));
   }
 
   .messaging-hero__icon {
@@ -1994,13 +1930,7 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    background:
-      radial-gradient(
-        circle at top left,
-        hsl(var(--primary) / 0.06),
-        transparent 28%
-      ),
-      hsl(var(--muted) / 0.4);
+    background: hsl(var(--muted) / 0.4);
     border-right: 1px solid hsl(var(--border));
     overflow-y: auto;
     padding: var(--space-2);
@@ -2027,11 +1957,7 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: linear-gradient(
-      135deg,
-      hsl(var(--primary) / 0.08),
-      transparent 55%
-    );
+    background: hsl(var(--primary) / 0.08);
     opacity: 0;
     transition: opacity var(--duration-fast) var(--ease-out);
     pointer-events: none;
@@ -2131,13 +2057,7 @@
     flex-direction: column;
     height: 100%;
     min-height: 0;
-    background:
-      radial-gradient(
-        circle at top right,
-        hsl(var(--primary) / 0.04),
-        transparent 35%
-      ),
-      hsl(var(--background));
+    background: hsl(var(--background));
   }
 
   .thread-header {
@@ -2146,11 +2066,7 @@
     gap: var(--space-2);
     padding: var(--space-3) var(--space-4);
     border-bottom: 1px solid hsl(var(--border));
-    background: linear-gradient(
-      180deg,
-      hsl(var(--card)),
-      hsl(var(--background))
-    );
+    background: hsl(var(--card));
     flex-shrink: 0;
   }
 
@@ -2247,21 +2163,13 @@
   }
 
   .msg-bubble.mine .msg-content {
-    background: linear-gradient(
-      135deg,
-      hsl(var(--foreground)),
-      hsl(var(--foreground) / 0.88)
-    );
+    background: hsl(var(--foreground));
     color: hsl(var(--background));
     border-bottom-right-radius: var(--radius-sm);
   }
 
   .msg-bubble.theirs .msg-content {
-    background: linear-gradient(
-      135deg,
-      hsl(var(--muted)),
-      hsl(var(--background))
-    );
+    background: hsl(var(--muted));
     color: hsl(var(--foreground));
     border-bottom-left-radius: var(--radius-sm);
   }
@@ -2278,11 +2186,7 @@
     gap: var(--space-2);
     padding: var(--space-3) var(--space-4);
     border-top: 1px solid hsl(var(--border));
-    background: linear-gradient(
-      180deg,
-      hsl(var(--card)),
-      hsl(var(--background))
-    );
+    background: hsl(var(--card));
     flex-shrink: 0;
   }
 
