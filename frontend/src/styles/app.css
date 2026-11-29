@@ -144,8 +144,9 @@
   }
 
   @media (max-width: 767px) {
-    .sidebar-nav__label {
-      display: none;
+    .sidebar-nav__link {
+      flex-direction: column;
+      gap: 2px;
     }
   }
 
@@ -347,24 +348,9 @@
 
   /* Action cards */
 
-  @media (max-width: 767px) {
-  }
-
   /* ========================================
      PANEL
      ======================================== */
-
-  @media (min-width: 640px) {
-  }
-
-  @media (min-width: 1024px) {
-  }
-
-  @media (min-width: 640px) {
-  }
-
-  @media (min-width: 1024px) {
-  }
 
   /* ========================================
      PROFILE PANEL
@@ -748,9 +734,6 @@
     margin-top: 1px;
   }
 
-  @media (min-width: 768px) {
-  }
-
   @keyframes health-dot-pulse {
     0%,
     100% {
@@ -783,9 +766,6 @@
 
   /* Mobile: hide bullets to keep form prominent */
   @media (max-width: 767px) {
-    .auth-bullets {
-      display: none;
-    }
   }
 
   /* Right column: form card */
@@ -858,12 +838,6 @@
   /* ========================================
      CHAT MODAL
      ======================================== */
-
-  @media (min-width: 640px) {
-  }
-
-  @media (max-width: 400px) {
-  }
 
   /* Messaging inside modal: strip border/radius (modal has its own) */
 

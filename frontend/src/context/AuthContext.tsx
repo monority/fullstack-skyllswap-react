@@ -45,7 +45,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (name: string, email: string, password: string) => {
       const result = await register(name, email, password);
       if (result.success) {
-        navigate('/home');
+        // Onboarding : le profil d'abord, les matchs ensuite.
+        navigate('/profile');
       }
       return result;
     },

@@ -99,7 +99,15 @@ function MessageBubble({ message, isMine }: MessageBubbleProps) {
   return (
     <div className={`msg-bubble ${isMine ? 'mine' : 'theirs'}`}>
       <span className="msg-content">{message.content}</span>
-      <span className="msg-meta">{message.sender?.name || ''}</span>
+      <span className="msg-meta">
+        {message.sender?.name || ''}
+        {message.createdAt
+          ? ` · ${new Date(message.createdAt).toLocaleTimeString('fr-FR', {
+              hour: '2-digit',
+              minute: '2-digit',
+            })}`
+          : ''}
+      </span>
     </div>
   );
 }

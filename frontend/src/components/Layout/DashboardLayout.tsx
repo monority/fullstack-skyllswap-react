@@ -135,6 +135,7 @@ export default function DashboardLayout() {
                     key={item.path}
                     type="button"
                     data-testid={`nav-${item.path.slice(1)}`}
+                    aria-current={active ? 'page' : undefined}
                     className={`sidebar-nav__link${active ? ' sidebar-nav__link--active' : ''}`}
                     onClick={() => navigate(item.path)}
                   >

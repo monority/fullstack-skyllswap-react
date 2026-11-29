@@ -82,7 +82,10 @@ function MatchSection() {
             <path d="m8 12 3 3 5-5"></path>
           </svg>
           <p>Aucun profil correspondant</p>
-          <span>Élargis tes filtres ou complète ton profil</span>
+          <span>
+            Un match, c'est un profil dont les compétences complètent les
+            tiennes. Élargis tes filtres ou complète ton profil.
+          </span>
         </div>
       )}
 
@@ -101,7 +104,12 @@ function MatchSection() {
                 <div className="match-row__info">
                   <div className="match-row__header">
                     <span className="match-row__name">{match.pseudo}</span>
-                    <span className="match-score">{match.compatibility}%</span>
+                    <span
+                      className="match-score"
+                      title="Part de compétences en commun entre vos deux profils (bonus si l'échange est réciproque)"
+                    >
+                      {match.compatibility}%
+                    </span>
                   </div>
                   {(match.city || match.availability) && (
                     <span className="match-row__meta">
