@@ -32,7 +32,7 @@ export default function HomePage() {
             Bonjour, {currentUser?.name.split(' ')[0]}&nbsp;👋
           </h2>
           <p className="home-welcome__sub">
-            Voici un résumé de votre activité sur Skyllswap.
+            Voici un résumé de ton activité sur Skyllswap.
           </p>
         </div>
 
@@ -108,7 +108,10 @@ export default function HomePage() {
                     {bestMatch.pseudo.charAt(0).toUpperCase()}
                   </div>
                   <span className="home-match__name">{bestMatch.pseudo}</span>
-                  <span className="match-score">
+                  <span
+                    className="match-score"
+                    title="Part de compétences en commun entre vos deux profils (bonus si l'échange est réciproque)"
+                  >
                     {bestMatch.compatibility}%
                   </span>
                 </div>

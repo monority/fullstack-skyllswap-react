@@ -139,6 +139,12 @@
     color: hsl(var(--destructive));
   }
 
+  .hint--error {
+    color: hsl(var(--destructive));
+    border-left: 3px solid hsl(var(--destructive));
+    padding-left: var(--space-2);
+  }
+
   .form-hint {
     font-size: var(--text-xs);
     color: hsl(var(--muted-foreground));
@@ -169,6 +175,11 @@
   .badge--success {
     background-color: hsl(var(--success) / 0.12);
     color: hsl(var(--success));
+  }
+
+  /* Texte petit sur fond sombre : on éclaircit le vert pour tenir le AA */
+  .badge--success {
+    color: color-mix(in srgb, hsl(var(--success)) 65%, white);
   }
 
   .badge--warning {

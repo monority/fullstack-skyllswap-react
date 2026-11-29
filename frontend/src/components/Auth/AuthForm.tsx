@@ -30,6 +30,9 @@ function AuthForm({
     password: demoAccount?.password ?? '',
   });
   const [message, setMessage] = useState('');
+  const [messageKind, setMessageKind] = useState<'success' | 'error'>(
+    'success'
+  );
 
   const handleInput = useCallback((key: string, value: string) => {
     setForm(prev => ({
@@ -47,18 +50,20 @@ function AuthForm({
 
       if (mode === 'register') {
         const result = await onRegister(form.name.trim(), email, form.password);
-        if (!result.success) {
-          setMessage(result.message || '');
-        } else {
-          setMessage('Compte créé et connecté.');
-        }
+        setMessageKind(result.success ? 'success' : 'error');
+        setMessage(
+          result.success
+            ? 'Compte créé et connecté.'
+            : result.message || "Erreur d'inscription"
+        );
       } else {
         const result = await onLogin(email, form.password);
-        if (!result.success) {
-          setMessage(result.message || '');
-        } else {
-          setMessage('Connexion réussie.');
-        }
+        setMessageKind(result.success ? 'success' : 'error');
+        setMessage(
+          result.success
+            ? 'Connexion réussie.'
+            : result.message || 'Erreur de connexion'
+        );
       }
     },
     [form, mode, onLogin, onRegister]
@@ -123,7 +128,10 @@ function AuthForm({
       </Button>
 
       {message ? (
-        <p className="hint" role="status">
+        <p
+          className={`hint${messageKind === 'error' ? ' hint--error' : ''}`}
+          role={messageKind === 'error' ? 'alert' : 'status'}
+        >
           {message}
         </p>
       ) : demoAccount && mode === 'login' ? (

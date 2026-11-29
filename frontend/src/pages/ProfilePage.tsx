@@ -19,10 +19,25 @@ export default function ProfilePage() {
   const offersCount = profileForm.offers.length;
   const needsCount = profileForm.needs.length;
 
+  const missing: string[] = [];
+  if (profileForm.city.trim().length < 2) missing.push('ta ville');
+  if (offersCount === 0) missing.push('au moins une compétence à proposer');
+  if (needsCount === 0) missing.push('au moins une compétence à apprendre');
+  const profileComplete = missing.length === 0;
+
   return (
     <div className="main-section">
       <div className="main-section__header">Profil</div>
       <div className="main-section__body">
+        {!profileComplete && (
+          <div className="profile-completion" role="status">
+            <strong>
+              Complète ton profil pour débloquer des matchs pertinents.
+            </strong>{' '}
+            Il te manque : {missing.join(', ')}.
+          </div>
+        )}
+
         <div className="profile-hero">
           <div className="profile-hero__art" aria-hidden="true">
             <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
@@ -51,11 +66,11 @@ export default function ProfilePage() {
           <div className="profile-hero__body">
             <p className="profile-hero__eyebrow">Profil public</p>
             <h3 className="profile-hero__title">
-              Optimisez votre carte d&apos;échange
+              Optimise ta carte d&apos;échange
             </h3>
             <p className="profile-hero__text">
-              Votre ville, votre disponibilité et vos compétences servent à
-              générer des matchs plus pertinents.
+              Ta ville, ta disponibilité et tes compétences servent à générer
+              des matchs plus pertinents.
             </p>
             <div className="profile-hero__chips">
               <span className="profile-hero__chip">
