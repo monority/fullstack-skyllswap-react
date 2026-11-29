@@ -6,6 +6,7 @@ import { logger, errorMessage } from '../lib/logger';
 import { authRequired } from '../middleware/auth';
 import { csrfProtection } from '../middleware/csrf';
 import { countOverlap } from '../services/matching';
+import { slugifySkill } from '../services/skills';
 
 const router = Router();
 
@@ -79,11 +80,27 @@ router.get('/api/matches/me', authRequired, csrfProtection, async (req, res) => 
             const reciprocalBonus = givesCount > 0 && receivesCount > 0 ? 20 : 0;
             const compatibility = Math.min(100, Math.round(base + reciprocalBonus));
 
+            // Les compétences réellement en jeu, pas un texte générique :
+            // ce que je donne à CE candidat, et ce que lui me donne.
+            const candidateSlug = (items: readonly string[]) =>
+                new Set((items ?? []).map((item) => slugifySkill(item)).filter(Boolean));
+            const candidateNeeds = candidateSlug(candidate.profile?.needs ?? []);
+            const candidateOffers = candidateSlug(candidate.profile?.offers ?? []);
+
+            const givesSkills = (currentUser.profile?.offers ?? []).filter(
+                (offer) => candidateNeeds.has(slugifySkill(offer)),
+            );
+            const wantsSkills = (currentUser.profile?.needs ?? []).filter(
+                (need) => candidateOffers.has(slugifySkill(need)),
+            );
+
             return {
                 candidate,
                 givesCount,
                 receivesCount,
                 compatibility,
+                givesSkills,
+                wantsSkills,
             };
         });
 
@@ -101,14 +118,14 @@ router.get('/api/matches/me', authRequired, csrfProtection, async (req, res) => 
 
         const toMatchItem = ({
             candidate,
-            givesCount,
-            receivesCount,
+            givesSkills,
+            wantsSkills,
             compatibility,
         }: (typeof ranked)[number]) => ({
             matchId: candidate.id,
             pseudo: candidate.name,
-            gives: givesCount > 0 ? 'Competences compatibles trouvees' : 'Aucun recoupement fort',
-            wants: receivesCount > 0 ? 'Besoins reciproques identifies' : 'Peu de besoins reciproques',
+            givesSkills,
+            wantsSkills,
             city: candidate.profile?.city,
             availability: candidate.profile?.availability,
             compatibility,

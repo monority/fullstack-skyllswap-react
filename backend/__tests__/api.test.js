@@ -434,7 +434,7 @@ describe('API business flows with Prisma mocks', () => {
                 name: 'Gael',
                 profile: {
                     city: 'Nantes',
-                    offers: ['Design UI'],
+                    offers: ['Design UI', 'Node.js'],
                     needs: ['React'],
                 },
             },
@@ -459,6 +459,8 @@ describe('API business flows with Prisma mocks', () => {
             pseudo: 'Gael',
             city: 'Nantes',
             compatibility: 100,
+            givesSkills: ['React'],
+            wantsSkills: ['Design UI'],
         });
     });
 });

@@ -48,8 +48,8 @@ export interface Conversation {
 export interface Match {
   matchId: number;
   pseudo: string;
-  gives: string;
-  wants: string;
+  givesSkills: string[];
+  wantsSkills: string[];
   city: string;
   availability: string;
   compatibility: number;

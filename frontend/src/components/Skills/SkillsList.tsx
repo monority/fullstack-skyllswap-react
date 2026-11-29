@@ -49,37 +49,6 @@ function SkillsList({
 }: SkillsListProps) {
   return (
     <div className="skills-container">
-      <div className="skills-hero">
-        <div className="skills-hero__icon" aria-hidden="true">
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-          >
-            <path d="M12 2 4 6v5c0 5.25 3.45 10.16 8 11 4.55-.84 8-5.75 8-11V6l-8-4z" />
-            <path d="m9 12 2 2 4-4" />
-          </svg>
-        </div>
-        <div className="skills-hero__content">
-          <p className="skills-hero__eyebrow">Compétences</p>
-          <h3 className="skills-hero__title">
-            Parcourez, filtrez et comparez les savoir-faire disponibles.
-          </h3>
-          <p className="skills-hero__sub">
-            Le catalogue grandit avec les profils : ajoutez les vôtres depuis
-            votre profil.
-          </p>
-        </div>
-        <div className="skills-hero__stats">
-          <span className="skills-hero__pill skills-hero__pill--offers">
-            {skills.length} compétences
-          </span>
-        </div>
-      </div>
-
       <div className="skills-search">
         <svg
           className="skills-search__icon"

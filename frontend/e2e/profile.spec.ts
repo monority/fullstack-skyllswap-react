@@ -9,9 +9,9 @@ test.describe('Profil', () => {
   });
 
   test('affiche les informations du profil connecté', async ({ page }) => {
-    await expect(page.locator('.profile-header__name')).toHaveText(
-      mockUser.name
-    );
+    await expect(
+      page.locator('.sidebar-identity .profile-header__name')
+    ).toHaveText(mockUser.name);
     await expect(page.locator('.profile-hero__chip').first()).toContainText(
       'Paris'
     );
