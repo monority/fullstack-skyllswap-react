@@ -30,6 +30,20 @@ pnpm dev:backend          # http://localhost:4000
 pnpm dev                  # http://localhost:5173
 ```
 
+## Démo locale sans backend
+
+Un serveur de démo autonome (API simulée en mémoire, zéro dépendance) permet de
+présenter le frontend buildé sans base de données :
+
+```bash
+pnpm build:frontend
+VITE_API_URL=http://localhost:5199 pnpm --dir frontend build   # cible l'API de démo
+node scripts/demo-server.mjs                                    # http://localhost:5199
+```
+
+Compte démo : `demo@skyllswap.app` / `Demo1234!` (prérempli sur l'écran de connexion).
+Les données sont en mémoire — un redémarrage les réinitialise.
+
 ## Tests
 
 ```bash
