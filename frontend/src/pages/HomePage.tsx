@@ -1,93 +1,27 @@
 import { useNavigate } from 'react-router-dom';
+import Button from '../components/UI/Button';
 import { useAuthContext } from '../context/AuthContext';
 import { useAppData } from '../context/AppDataContext';
 import { useMatchesContext } from '../context/MatchesContext';
 import { useMessagingContext } from '../context/MessagingContext';
-
-const ACTIONS = [
-  {
-    path: '/matches',
-    title: 'Mes matchs',
-    descDesktop: 'Découvrez vos meilleurs profils compatibles',
-    descMobile: 'Profils compatibles',
-    icon: (
-      <svg
-        width="20"
-        height="20"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-      >
-        <circle cx="12" cy="12" r="10" />
-        <path d="m8 12 3 3 5-5" />
-      </svg>
-    ),
-  },
-  {
-    path: '/skills',
-    title: 'Compétences',
-    descDesktop: 'Explorez toutes les compétences disponibles',
-    descMobile: 'Toutes les compétences',
-    icon: (
-      <svg
-        width="20"
-        height="20"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-      >
-        <polyline points="16 18 22 12 16 6" />
-        <polyline points="8 6 2 12 8 18" />
-      </svg>
-    ),
-  },
-  {
-    path: '/profile',
-    title: 'Mon profil',
-    descDesktop: 'Mettez à jour votre localisation et vos compétences',
-    descMobile: 'Mise à jour du profil',
-    icon: (
-      <svg
-        width="20"
-        height="20"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-      >
-        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-        <circle cx="12" cy="7" r="4" />
-      </svg>
-    ),
-  },
-  {
-    path: '/messaging',
-    title: 'Messagerie',
-    descDesktop: 'Échangez avec vos partenaires',
-    descMobile: 'Échangez avec vos partenaires',
-    icon: (
-      <svg
-        width="20"
-        height="20"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-      >
-        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-      </svg>
-    ),
-  },
-];
+import { truncateText } from '../utils';
 
 export default function HomePage() {
   const navigate = useNavigate();
   const { currentUser } = useAuthContext();
   const { skills } = useAppData();
   const { topMatches } = useMatchesContext();
-  const { unreadCount } = useMessagingContext();
+  const {
+    conversations,
+    isUnread,
+    selectConversation,
+    unreadCount,
+    startConversationWith,
+  } = useMessagingContext();
+
+  const bestMatch = topMatches[0] ?? null;
+  const firstUnread =
+    conversations.find(conversation => isUnread(conversation)) ?? null;
 
   return (
     <div className="main-section">
@@ -162,46 +96,99 @@ export default function HomePage() {
           </div>
         </div>
 
-        <h3 className="home-section-title">Actions rapides</h3>
-        <div className="home-actions">
-          {ACTIONS.map(action => (
-            <button
-              key={action.path}
-              className="home-action-card"
-              onClick={() => navigate(action.path)}
-            >
-              <div className="home-action-card__icon">{action.icon}</div>
-              <div className="home-action-card__body">
-                <span className="home-action-card__title">
-                  {action.title}
-                  {action.path === '/messaging' && unreadCount > 0 && (
-                    <span className="home-action-card__badge">
-                      {unreadCount}
+        <div className="home-dashboard">
+          <section className="home-block" aria-labelledby="home-best-match">
+            <h3 className="home-block__title" id="home-best-match">
+              Ton meilleur match
+            </h3>
+            {bestMatch ? (
+              <div className="home-match">
+                <div className="home-match__header">
+                  <div className="match-row__avatar">
+                    {bestMatch.pseudo.charAt(0).toUpperCase()}
+                  </div>
+                  <span className="home-match__name">{bestMatch.pseudo}</span>
+                  <span className="match-score">
+                    {bestMatch.compatibility}%
+                  </span>
+                </div>
+                <div className="match-row__skills">
+                  {bestMatch.givesSkills.length > 0 && (
+                    <span className="match-row__give">
+                      <span
+                        className="match-row__skill-prefix"
+                        aria-hidden="true"
+                      >
+                        ↑
+                      </span>
+                      Te donne :{' '}
+                      <strong>{bestMatch.givesSkills.join(', ')}</strong>
                     </span>
                   )}
-                </span>
-                <span className="home-action-card__desc">
-                  <span className="home-action-card__desc-text home-action-card__desc-text--desktop">
-                    {action.descDesktop}
-                  </span>
-                  <span className="home-action-card__desc-text home-action-card__desc-text--mobile">
-                    {action.descMobile}
-                  </span>
-                </span>
+                  {bestMatch.wantsSkills.length > 0 && (
+                    <span className="match-row__want">
+                      <span
+                        className="match-row__skill-prefix"
+                        aria-hidden="true"
+                      >
+                        ↓
+                      </span>
+                      Cherche :{' '}
+                      <strong>{bestMatch.wantsSkills.join(', ')}</strong>
+                    </span>
+                  )}
+                </div>
+                <Button
+                  size="sm"
+                  onClick={() => startConversationWith(bestMatch.matchId)}
+                  aria-label={`Contacter ${bestMatch.pseudo}`}
+                >
+                  Contacter {bestMatch.pseudo}
+                </Button>
               </div>
-              <svg
-                className="home-action-card__arrow"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <polyline points="9 18 15 12 9 6" />
-              </svg>
-            </button>
-          ))}
+            ) : (
+              <div className="home-empty">
+                <p>Aucun match pour l’instant.</p>
+                <Button size="sm" onClick={() => navigate('/profile')}>
+                  Compléter mon profil
+                </Button>
+              </div>
+            )}
+          </section>
+
+          <section className="home-block" aria-labelledby="home-unread">
+            <h3 className="home-block__title" id="home-unread">
+              Messages non lus
+            </h3>
+            {firstUnread ? (
+              <div className="home-unread">
+                <span className="home-unread__name">
+                  {firstUnread.participants.find(
+                    participant => participant.id !== currentUser?.id
+                  )?.name ?? 'Conversation'}
+                </span>
+                <p className="home-unread__preview">
+                  {truncateText(firstUnread.messages?.[0]?.content ?? '', 60)}
+                </p>
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    selectConversation(firstUnread.id);
+                    navigate('/messaging');
+                  }}
+                >
+                  Ouvrir la conversation
+                </Button>
+              </div>
+            ) : (
+              <div className="home-empty">
+                <p>Aucun message non lu. Tout est à jour.</p>
+                <Button size="sm" onClick={() => navigate('/messaging')}>
+                  Voir la messagerie
+                </Button>
+              </div>
+            )}
+          </section>
         </div>
       </div>
     </div>

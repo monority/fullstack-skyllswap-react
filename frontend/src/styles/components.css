@@ -16,7 +16,6 @@
     font-size: var(--text-sm);
     font-weight: var(--font-medium);
     line-height: 1;
-    flex: 1;
     min-height: 2.25rem;
     transition:
       background-color var(--duration-fast) var(--ease-out),

@@ -78,8 +78,8 @@ const matchesResponse = () => ({
   bestMatch: {
     matchId: 2,
     pseudo: 'Camille',
-    gives: 'Competences compatibles trouvees',
-    wants: 'Besoins reciproques identifies',
+    givesSkills: ['React', 'Node.js'],
+    wantsSkills: ['Design UI'],
     city: 'Paris',
     availability: 'soir',
     compatibility: 100,
@@ -88,8 +88,8 @@ const matchesResponse = () => ({
     {
       matchId: 2,
       pseudo: 'Camille',
-      gives: 'Competences compatibles trouvees',
-      wants: 'Besoins reciproques identifies',
+      givesSkills: ['React', 'Node.js'],
+      wantsSkills: ['Design UI'],
       city: 'Paris',
       availability: 'soir',
       compatibility: 100,
@@ -97,8 +97,8 @@ const matchesResponse = () => ({
     {
       matchId: 3,
       pseudo: 'Hugo',
-      gives: 'Competences compatibles trouvees',
-      wants: 'Peu de besoins reciproques',
+      givesSkills: ['TypeScript'],
+      wantsSkills: ['Photographie'],
       city: 'Lyon',
       availability: 'week-end',
       compatibility: 55,
@@ -106,8 +106,8 @@ const matchesResponse = () => ({
     {
       matchId: 4,
       pseudo: 'Léa',
-      gives: 'Aucun recoupement fort',
-      wants: 'Peu de besoins reciproques',
+      givesSkills: [],
+      wantsSkills: [],
       city: 'Bordeaux',
       availability: 'matin',
       compatibility: 20,

@@ -30,8 +30,8 @@ export const mockMatches = {
   bestMatch: {
     matchId: 2,
     pseudo: 'Camille',
-    gives: 'Competences compatibles trouvees',
-    wants: 'Besoins reciproques identifies',
+    givesSkills: ['React'],
+    wantsSkills: ['Design UI'],
     city: 'Paris',
     availability: 'soir',
     compatibility: 100,
@@ -40,8 +40,8 @@ export const mockMatches = {
     {
       matchId: 2,
       pseudo: 'Camille',
-      gives: 'Competences compatibles trouvees',
-      wants: 'Besoins reciproques identifies',
+      givesSkills: ['React'],
+      wantsSkills: ['Design UI'],
       city: 'Paris',
       availability: 'soir',
       compatibility: 100,
@@ -49,8 +49,8 @@ export const mockMatches = {
     {
       matchId: 3,
       pseudo: 'Hugo',
-      gives: 'Aucun recoupement fort',
-      wants: 'Peu de besoins reciproques',
+      givesSkills: [],
+      wantsSkills: [],
       city: 'Rennes',
       availability: 'matin',
       compatibility: 20,
