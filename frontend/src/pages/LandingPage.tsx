@@ -22,7 +22,7 @@ const STEPS = [
   },
   {
     title: 'Échange, en vrai',
-    text: 'Discute directement par messagerie, cadrez un créneau, apprenez. Gratuit, entre pairs.',
+    text: 'Discute directement par messagerie, cadre un créneau, apprends. Gratuit, entre pairs.',
   },
 ];
 
@@ -48,6 +48,7 @@ const FAQ = [
 export default function LandingPage() {
   const { currentUser, handleLogin, handleRegister } = useAuthContext();
   const [stats, setStats] = useState<PlatformStats | null>(null);
+  const [authLoading, setAuthLoading] = useState(false);
 
   // Compteurs publics : masqués si l'API ne répond pas, jamais bloquants.
   useEffect(() => {
@@ -149,9 +150,23 @@ export default function LandingPage() {
 
         <div className="auth-landing-card">
           <AuthForm
-            onLogin={handleLogin}
-            onRegister={handleRegister}
-            loading={false}
+            onLogin={async (email, password) => {
+              setAuthLoading(true);
+              try {
+                return await handleLogin(email, password);
+              } finally {
+                setAuthLoading(false);
+              }
+            }}
+            onRegister={async (name, email, password) => {
+              setAuthLoading(true);
+              try {
+                return await handleRegister(name, email, password);
+              } finally {
+                setAuthLoading(false);
+              }
+            }}
+            loading={authLoading}
             demoAccount={DEMO_ACCOUNT}
           />
         </div>

@@ -239,6 +239,10 @@
     background-color: hsl(var(--primary) / 0.2);
   }
 
+  .skills-picker__input::placeholder {
+    color: hsl(var(--muted-foreground) / 0.85);
+  }
+
   .skills-picker__input {
     flex: 1;
     min-width: 8rem;

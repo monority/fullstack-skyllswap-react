@@ -204,7 +204,19 @@ const server = http.createServer(async (req, res) => {
 
     if (p === '/api/matches/me') {
       if (!getSession(req)) return json(res, { message: 'Unauthorized' }, 401);
-      return json(res, matchesResponse());
+      const city = (url.searchParams.get('city') || '').trim().toLowerCase();
+      const availability = (url.searchParams.get('availability') || '').trim().toLowerCase();
+      const data = matchesResponse();
+      if (city) {
+        data.topMatches = data.topMatches.filter((m) => (m.city || '').toLowerCase().includes(city));
+        data.bestMatch = data.topMatches[0] ?? null;
+        data.comparedProfiles = data.topMatches.length;
+      }
+      if (availability) {
+        data.topMatches = data.topMatches.filter((m) => (m.availability || '') === availability);
+        data.bestMatch = data.topMatches[0] ?? null;
+      }
+      return json(res, data);
     }
 
     if (p === '/api/profile/me' && req.method === 'GET') {
@@ -229,6 +241,30 @@ const server = http.createServer(async (req, res) => {
         messages: messagesByConv[c.id].slice(-1),
       }));
       return json(res, { conversations: list });
+    }
+
+    if (p === '/api/conversations' && req.method === 'POST') {
+      if (!getSession(req)) return json(res, { message: 'Unauthorized' }, 401);
+      const body = await readBody(req);
+      const rid = Number(body.recipientId);
+      if (!rid || Number.isNaN(rid)) return json(res, { message: 'recipientId is required' }, 400);
+      let conv = conversations.find((c) =>
+        c.participants.some((p) => p.id === rid)
+      );
+      if (!conv) {
+        conv = {
+          id: 12 + conversations.length,
+          participants: [
+            { id: 1, name: demoUser.name },
+            { id: rid, name: `Membre ${rid}` },
+          ],
+          messages: [],
+          updatedAt: new Date().toISOString(),
+        };
+        conversations.push(conv);
+        messagesByConv[conv.id] = [];
+      }
+      return json(res, { conversation: { ...conv, messages: messagesByConv[conv.id] } }, 201);
     }
 
     const convMatch = p.match(/^\/api\/conversations\/(\d+)\/messages$/);
