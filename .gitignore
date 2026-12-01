@@ -39,3 +39,4 @@ playwright/.auth/
 
 # Misc
 *.local
+.impeccable/
