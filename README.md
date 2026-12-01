@@ -16,4 +16,4 @@ Full-stack application with a React frontend, an Express API, PostgreSQL, and Pr
 
 ## License
 
-No license file is included in this repository.
+Copyright (c) 2026 Ronan Chenu. All rights reserved. See LICENSE.
